@@ -8,8 +8,9 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-/** Ánh xạ bảng inventory_movements, lưu các bút toán chỉ ghi thêm. */
 @Entity
 @Table(name = "inventory_movements")
 @Getter
@@ -37,17 +38,22 @@ public class InventoryMovement {
     @Column(name = "movement_type", nullable = false)
     private MovementType movementType;
 
-    @Column(name = "reference_no", nullable = false)
+    @Column(name = "reference_no", length = 30)
     private String referenceNo;
 
-    @Column(name = "change_qty", nullable = false, precision = 18, scale = 3)
+    @JdbcTypeCode(SqlTypes.INTEGER)
+    @Column(name = "change_qty", nullable = false)
     private BigDecimal changeQty;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by", nullable = false)
     private User createdBy;
 
-    @Column(name = "reason")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "approved_by")
+    private User approvedBy;
+
+    @Column(name = "reason", length = 255)
     private String reason;
 
     @Column(name = "created_at", nullable = false)

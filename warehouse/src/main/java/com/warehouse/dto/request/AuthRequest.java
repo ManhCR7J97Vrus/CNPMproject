@@ -3,7 +3,6 @@ package com.warehouse.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Dữ liệu đầu vào của phân hệ xác thực. */
 public final class AuthRequest {
     private AuthRequest() {}
 

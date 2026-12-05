@@ -6,8 +6,9 @@ import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-/** Ánh xạ bảng shipments. */
 @Entity
 @Table(name = "shipments")
 @Getter
@@ -17,58 +18,35 @@ public class Shipment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "shipment_id")
+    @JdbcTypeCode(SqlTypes.INTEGER)
     private Long id;
 
-    @Column(name = "carrier_name", nullable = false)
-    private String carrierName;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "outbound_order_id", nullable = false, unique = true)
+    @JoinColumn(name = "outbound_order_id", nullable = false)
     private OutboundOrder outboundOrder;
 
-    @Column(name = "driver_name")
+    @Column(name = "carrier_name", length = 100)
+    private String carrierName;
+
+    @Column(name = "driver_name", length = 100)
     private String driverName;
 
-    @Column(name = "driver_phone")
+    @Column(name = "driver_phone", length = 20)
     private String driverPhone;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = true)
-    @JoinColumn(name = "driver_id", nullable = true)
-    private User driver;
-
-    @Column(name = "tracking_no")
+    @Column(name = "tracking_no", length = 50)
     private String trackingNo;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ShipmentStatus status;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vehicle_id")
-    private Vehicle vehicle;
-    @Column(name = "pickup_location", nullable = false)
-    private String pickupLocation;
-    @Column(name = "dropoff_location", nullable = false)
-    private String dropoffLocation;
-    @Column(name = "contact_name")
-    private String contactName;
-    @Column(name = "contact_phone")
-    private String contactPhone;
-    @Column(name = "start_at")
-    private LocalDateTime startAt;
-    @Column(name = "end_at")
-    private LocalDateTime endAt;
-    @Column(name = "received_packages")
-    private Integer receivedPackages;
-    @Column(name = "delivery_note")
-    private String deliveryNote;
-    @Column(name = "return_requested", nullable = false)
-    private boolean returnRequested;
+    @Column(name = "receiver_name", length = 100)
+    private String receiverName;
 
-    @Column(name = "checked_packages")
-    private Integer checkedPackages;
-    @Column(name = "checked_at")
-    private LocalDateTime checkedAt;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "handed_by")
+    private User handedBy;
 
     @Column(name = "dispatched_at")
     private LocalDateTime dispatchedAt;

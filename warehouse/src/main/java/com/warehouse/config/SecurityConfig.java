@@ -6,11 +6,14 @@ import com.warehouse.exception.GlobalExceptionHandler;
 import com.warehouse.security.JwtAuthFilter;
 import com.warehouse.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
+
 import java.io.IOException;
 import java.util.Map;
+
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -23,7 +26,6 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/** Thiết lập xác thực stateless, BCrypt và phân quyền ở controller. */
 @Configuration
 @EnableMethodSecurity
 @EnableConfigurationProperties(JwtConfig.class)
@@ -54,6 +56,18 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html", "/pages/**", "/css/**", "/js/**",
                                 "/error", "/api/v1/health", "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/stocktakes").hasRole("MANAGER")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/stocktakes/counters").hasRole("MANAGER")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/stocktakes/*/approve",
+                                "/api/v1/stocktakes/*/recount", "/api/v1/stocktakes/*/refresh",
+                                "/api/v1/stocktakes/quarantine/*/approve").hasRole("MANAGER")
+                        .requestMatchers("/api/v1/stocktakes", "/api/v1/stocktakes/**")
+                        .hasAnyRole("STAFF", "MANAGER")
+                        .requestMatchers("/api/v1/support/*/review").hasRole("MANAGER")
+                        .requestMatchers("/api/v1/support", "/api/v1/support/**")
+                        .hasAnyRole("CUSTOMER", "MANAGER")
+                        .requestMatchers("/api/v1/products/storage-profiles", "/api/v1/products/storage-profiles/**",
+                                "/api/v1/products/priorities").hasRole("MANAGER")
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().denyAll())
                 .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)

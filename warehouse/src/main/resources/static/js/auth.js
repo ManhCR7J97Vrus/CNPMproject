@@ -2,7 +2,7 @@ const KEY = "warehouse.session";
 
 export const roleName = {
     ADMIN: "Quản trị hệ thống", MANAGER: "Quản lý kho", STAFF: "Nhân viên kho",
-    CUSTOMER: "Khách hàng", SUPPLIER: "Nhà cung cấp", DRIVER: "Tài xế", DISPATCHER: "Điều phối viên",
+    CUSTOMER: "Khách hàng", DRIVER: "Tài xế",
 };
 
 export function session() {

@@ -1,3 +1,17 @@
-# The dev profile also runs Flyway and validates the schema.
+# Local run mode for the schema in backupdata.sql.
+spring:
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      # Use the supplied schema as-is; never create or alter tables at startup.
+      ddl-auto: none
+
 warehouse:
   demo: false
+  write-lock:
+    local: true
+
+# Local-only fallback. Set JWT_SECRET to a private Base64 value outside dev.
+jwt:
+  secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktand0LXNlY3JldC1rZXktMzItYnl0ZXM=}

@@ -5,8 +5,9 @@ import java.math.BigDecimal;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-/** Ánh xạ bảng products. */
 @Entity
 @Table(name = "products")
 @Getter
@@ -16,18 +17,19 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "product_id")
+    @JdbcTypeCode(SqlTypes.INTEGER)
     private Long id;
 
-    @Column(name = "sku_code", nullable = false, unique = true)
+    @Column(name = "sku_code", nullable = false, unique = true, length = 30)
     private String skuCode;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 150)
     private String name;
 
-    @Column(name = "category", nullable = false)
+    @Column(name = "category", length = 100)
     private String category;
 
-    @Column(name = "unit", nullable = false)
+    @Column(name = "unit", nullable = false, length = 20)
     private String unit;
 
     @Column(name = "has_expiry", nullable = false)
@@ -39,15 +41,16 @@ public class Product {
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
-    @Column(name = "storage_condition")
+    @Column(name = "storage_condition", nullable = false, length = 30)
     private String storageCondition;
 
-    @Column(name = "perishable", nullable = false)
+    @Transient
     private boolean perishable;
 
-    @Column(name = "isolation_group")
+    @Transient
     private String isolationGroup;
 
-    @Column(name = "min_stock", nullable = false, precision = 18, scale = 3)
+    @JdbcTypeCode(SqlTypes.INTEGER)
+    @Column(name = "min_stock", nullable = false)
     private BigDecimal minStock;
 }

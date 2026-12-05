@@ -8,5 +8,5 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /build/target/warehouse-0.0.1-SNAPSHOT.jar /app/warehouse.jar
 USER 10001:10001
-EXPOSE 8080
+EXPOSE 8090
 ENTRYPOINT ["java", "-jar", "/app/warehouse.jar"]

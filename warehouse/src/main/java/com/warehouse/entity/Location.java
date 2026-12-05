@@ -4,10 +4,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-/** Ánh xạ bảng locations. */
 @Entity
-@Table(name = "locations", uniqueConstraints = @UniqueConstraint(columnNames = {"warehouse_name", "code"}))
+@Table(name = "locations", uniqueConstraints = @UniqueConstraint(columnNames = {"code"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,24 +16,25 @@ public class Location {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "location_id")
+    @JdbcTypeCode(SqlTypes.INTEGER)
     private Long id;
 
-    @Column(name = "code", nullable = false)
+    @Column(name = "code", nullable = false, length = 30)
     private String code;
 
-    @Column(name = "warehouse_name", nullable = false)
+    @Column(name = "warehouse_name", nullable = false, length = 100)
     private String warehouseName;
 
-    @Column(name = "zone_name", nullable = false)
+    @Column(name = "zone_name", nullable = false, length = 60)
     private String zoneName;
 
-    @Column(name = "storage_condition")
+    @Column(name = "storage_condition", nullable = false, length = 30)
     private String storageCondition;
 
-    @Column(name = "rack_code")
+    @Transient
     private String rackCode;
 
-    @Column(name = "is_quarantine", nullable = false)
+    @Transient
     private boolean quarantine;
 
     @Column(name = "is_locked", nullable = false)

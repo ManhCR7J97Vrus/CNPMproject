@@ -43,8 +43,8 @@ class StockLedger {
     boolean eligible(Inventory row) {
         Batch batch = row.getBatch();
         Location location = row.getLocation();
-        return batch.getStatus() == BatchStatus.AVAILABLE
-                && location.isActive() && !location.isLocked() && !location.isQuarantine()
+        return batch.getStatus() == BatchStatus.OK
+                && storage.accepts(batch.getProduct(), storage.condition(batch), location, false)
                 && (!batch.getProduct().isHasExpiry()
                     || (batch.getExpiryDate() != null && !batch.getExpiryDate().isBefore(today())));
     }
@@ -54,22 +54,26 @@ class StockLedger {
     }
 
     Inventory existing(Batch batch, Location location) {
-        return inventory.findByBatchIdAndLocationId(batch.getId(), location.getId())
+        return inventory.findByBatchIdAndLocationIdForUpdate(batch.getId(), location.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Không có tồn của lô tại ô này"));
     }
 
-    void reserve(Inventory row, BigDecimal qty) {
+    void reserve(Inventory row, BigDecimal qty, String reference, User user) {
         if (qty.compareTo(available(row)) > 0) {
             throw new AppException(ErrorCode.INSUFFICIENT_STOCK);
         }
         row.setQtyReserved(row.getQtyReserved().add(qty));
         row.setUpdatedAt(now());
+        append(row.getBatch(), row.getLocation(), null, MovementType.RESERVE,
+                reference, qty, user, null);
     }
 
-    void release(Inventory row, BigDecimal qty) {
+    void release(Inventory row, BigDecimal qty, String reference, User user) {
         state(row.getQtyReserved().compareTo(qty) >= 0, "Số giữ của dòng tồn không còn khớp");
         row.setQtyReserved(row.getQtyReserved().subtract(qty));
         row.setUpdatedAt(now());
+        append(row.getBatch(), null, row.getLocation(), MovementType.RELEASE,
+                reference, qty, user, null);
     }
 
     void putAway(Batch batch, Location location, boolean quarantine, BigDecimal qty,
@@ -83,9 +87,9 @@ class StockLedger {
     }
 
     void dispatch(Inventory row, BigDecimal qty, String reference, User user) {
-        release(row, qty);
+        release(row, qty, reference, user);
         add(row, qty.negate());
-        append(row.getBatch(), row.getLocation(), null, MovementType.OUTBOUND, reference, qty.negate(), user, null);
+        append(row.getBatch(), row.getLocation(), null, MovementType.OUT, reference, qty.negate(), user, null);
     }
 
     void adjust(Inventory row, BigDecimal counted, String reference, User user, String reason) {
@@ -96,11 +100,14 @@ class StockLedger {
         add(row, delta);
         Location from = delta.signum() < 0 ? row.getLocation() : null;
         Location to = delta.signum() > 0 ? row.getLocation() : null;
-        append(row.getBatch(), from, to, MovementType.ADJUSTMENT, reference, delta, user, reason);
+        append(row.getBatch(), from, to, MovementType.ADJUST, reference, delta, user, reason, user.getId());
     }
 
     void move(Inventory from, Location to, BigDecimal qty, boolean quarantine,
             String reference, User user, String reason) {
+        if (quarantine) {
+            throw new UnsupportedOperationException("Database hiện tại không có dữ liệu phân biệt ô cách ly");
+        }
         state(!from.getLocation().getId().equals(to.getId()), "Ô nguồn và ô đích phải khác nhau");
         state(from.getLocation().isActive() && !from.getLocation().isLocked() && !from.getLocation().isQuarantine(),
                 "Ô nguồn không còn được sử dụng để chuyển hàng");
@@ -113,17 +120,21 @@ class StockLedger {
         checkDestination(batch, to, quarantine);
         add(from, qty.negate());
         add(balance(batch, to), qty);
-        append(batch, from.getLocation(), to, quarantine ? MovementType.QUARANTINE : MovementType.TRANSFER,
-                reference, qty, user, reason);
+        append(batch, from.getLocation(), to, MovementType.TRANSFER, reference, qty, user, reason);
     }
 
     void checkDestination(Batch batch, Location location, boolean quarantine) {
-        state(storage.accepts(batch.getProduct(), storage.condition(batch), location, quarantine),
-                "Ô " + location.getCode() + " không nhận hàng theo điều kiện hiện tại");
+        if (location.isLocked()) {
+            throw new AppException(ErrorCode.LOCATION_LOCKED, "locationId", "Ô " + location.getCode() + " đang bị khóa");
+        }
+        if (!storage.accepts(batch.getProduct(), storage.condition(batch), location, quarantine)) {
+            throw new AppException(ErrorCode.INVALID_DESTINATION, "locationId",
+                    "Ô " + location.getCode() + " không hoạt động hoặc sai điều kiện bảo quản");
+        }
     }
 
     private Inventory balance(Batch batch, Location location) {
-        return inventory.findByBatchIdAndLocationId(batch.getId(), location.getId()).orElseGet(() -> {
+        return inventory.findByBatchIdAndLocationIdForUpdate(batch.getId(), location.getId()).orElseGet(() -> {
             Inventory row = new Inventory();
             row.setBatch(batch);
             row.setLocation(location);
@@ -137,6 +148,8 @@ class StockLedger {
     private void add(Inventory row, BigDecimal delta) {
         BigDecimal total = row.getQtyOnHand().add(delta);
         state(total.compareTo(row.getQtyReserved()) >= 0, "Tồn mới thấp hơn số đang giữ");
+        require(total.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE)) <= 0,
+                "qtyOnHand", "Số lượng vượt giới hạn INT của database hiện tại");
         amount(total, "qtyOnHand");
         row.setQtyOnHand(total);
         row.setUpdatedAt(now());
@@ -145,7 +158,12 @@ class StockLedger {
 
     private void append(Batch batch, Location from, Location to, MovementType type,
             String reference, BigDecimal qty, User user, String reason) {
+        append(batch, from, to, type, reference, qty, user, reason, null);
+    }
+
+    private void append(Batch batch, Location from, Location to, MovementType type,
+            String reference, BigDecimal qty, User user, String reason, Long approvedById) {
         movements.append(batch.getId(), from == null ? null : from.getId(), to == null ? null : to.getId(),
-                type, reference, qty, user.getId(), now(), reason);
+                type, reference, qty, user.getId(), now(), reason, approvedById);
     }
 }

@@ -4,13 +4,14 @@ import com.warehouse.entity.enums.BatchStatus;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Ánh xạ bảng batches. */
 @Entity
-@Table(name = "batches", uniqueConstraints = @UniqueConstraint(columnNames = {"product_id", "batch_no"}))
+@Table(name = "batches", uniqueConstraints = @UniqueConstraint(columnNames = {"batch_no"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,20 +19,21 @@ public class Batch {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "batch_id")
+    @JdbcTypeCode(SqlTypes.INTEGER)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "supplier_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    @Column(name = "batch_no", nullable = false)
+    @Column(name = "batch_no", nullable = false, length = 40)
     private String batchNo;
 
-    @Column(name = "storage_condition")
+    @Transient
     private String storageCondition;
 
     @Column(name = "mfg_date")

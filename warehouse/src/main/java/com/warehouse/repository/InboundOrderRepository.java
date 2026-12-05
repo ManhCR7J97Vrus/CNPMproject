@@ -1,16 +1,18 @@
 package com.warehouse.repository;
 
 import com.warehouse.entity.InboundOrder;
-import java.util.List;
 import java.util.Optional;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-/** Cổng truy cập bảng inbound_orders. */
 @Repository
 public interface InboundOrderRepository extends JpaRepository<InboundOrder, Long> {
-    List<InboundOrder> findBySupplierIdAndSupplierNoticeTrueOrderByCreatedAtDescIdDesc(Long supplierId);
-    Optional<InboundOrder> findBySupplierIdAndExternalReferenceIgnoreCase(Long supplierId, String reference);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from InboundOrder o where o.id = :id")
+    Optional<InboundOrder> findByIdForUpdate(@Param("id") Long id);
     Optional<InboundOrder> findByOrderNoIgnoreCase(String orderNo);
-    boolean existsByReturnOfId(Long outboundOrderId);
 }

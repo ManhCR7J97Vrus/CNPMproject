@@ -19,7 +19,6 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.stereotype.Component;
 
-/** Kiểm tra chữ ký, thời hạn và danh tính của JWT dùng cho API. */
 @Component
 public class JwtService {
     private static final Set<String> ROLES = Arrays.stream(Role.values())

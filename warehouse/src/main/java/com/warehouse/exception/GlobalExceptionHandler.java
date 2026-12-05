@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-/** Chuẩn hóa lỗi API và chi tiết kiểm tra dữ liệu theo từng trường. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     public record ErrorBody(String code, String message, Map<String, String> fields) {}

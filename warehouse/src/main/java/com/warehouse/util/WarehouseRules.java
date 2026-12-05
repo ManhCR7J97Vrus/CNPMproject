@@ -36,7 +36,7 @@ public final class WarehouseRules {
     }
 
     public static String documentNo(String prefix) {
-        return prefix + "-" + UUID.randomUUID();
+        return prefix + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24);
     }
 
     public static BigDecimal amount(BigDecimal value, String field) {

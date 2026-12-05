@@ -9,14 +9,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-/** Nhận yêu cầu HTTP cho phân hệ xác thực. */
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService service;
 
-    /** Kiểm tra tiến trình HTTP của ứng dụng. */
     @GetMapping("/health")
     @PreAuthorize("permitAll()")
     public Map<String, String> health() {

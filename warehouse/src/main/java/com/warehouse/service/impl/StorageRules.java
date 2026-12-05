@@ -3,13 +3,9 @@ package com.warehouse.service.impl;
 import com.warehouse.entity.Batch;
 import com.warehouse.entity.Location;
 import com.warehouse.entity.Product;
-import com.warehouse.entity.StorageProfile;
-import com.warehouse.exception.AppException;
-import com.warehouse.exception.ErrorCode;
 import com.warehouse.repository.InventoryRepository;
-import com.warehouse.repository.StorageProfileRepository;
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import static com.warehouse.util.WarehouseRules.*;
@@ -17,15 +13,17 @@ import static com.warehouse.util.WarehouseRules.*;
 @Component
 @RequiredArgsConstructor
 class StorageRules {
-    private final StorageProfileRepository profiles;
+    private static final Set<String> CONDITIONS = Set.of("AMBIENT", "COLD", "FROZEN", "HAZARDOUS");
     private final InventoryRepository inventory;
 
     String profileCode(String input) {
         if (optional(input) == null) {
             return null;
         }
-        return profiles.findById(code(input, "storageCondition")).map(StorageProfile::getCode)
-                .orElseThrow(() -> new AppException(ErrorCode.VALIDATION_ERROR, "storageCondition", "Hồ sơ bảo quản không tồn tại"));
+        String profile = code(input, "storageCondition");
+        require(profile.length() <= 30, "storageCondition", "Điều kiện bảo quản dài tối đa 30 ký tự");
+        require(CONDITIONS.contains(profile), "storageCondition", "Chọn AMBIENT, COLD, FROZEN hoặc HAZARDOUS");
+        return profile;
     }
 
     String condition(Batch batch) {
@@ -33,11 +31,8 @@ class StorageRules {
     }
 
     boolean accepts(Product product, String requiredProfile, Location location, boolean quarantine) {
-        if (!location.isActive() || location.isLocked() || location.isQuarantine() != quarantine) {
+        if (!location.isActive() || location.isLocked() || quarantine || location.isQuarantine()) {
             return false;
-        }
-        if (quarantine) {
-            return true;
         }
         if (requiredProfile != null && !requiredProfile.equals(location.getStorageCondition())) {
             return false;
@@ -45,25 +40,12 @@ class StorageRules {
         if (requiredProfile == null && product.getIsolationGroup() == null) {
             return true;
         }
-        return inventory.findByLocationWarehouseNameAndLocationZoneNameAndLocationQuarantineFalseAndQtyOnHandGreaterThan(
+        return inventory.findByLocationWarehouseNameAndLocationZoneNameAndQtyOnHandGreaterThan(
                         location.getWarehouseName(), location.getZoneName(), BigDecimal.ZERO).stream()
                 .allMatch(row -> compatible(product, requiredProfile, row.getBatch()));
     }
 
     boolean compatible(Product incoming, String profile, Batch existing) {
-        Product other = existing.getProduct();
-        if (other.getId().equals(incoming.getId())) {
-            return true;
-        }
-        return !blocks(profile, other.getIsolationGroup())
-                && !blocks(condition(existing), incoming.getIsolationGroup());
-    }
-
-    private boolean blocks(String profile, String group) {
-        if (profile == null || group == null) {
-            return false;
-        }
-        return profiles.findById(profile).map(StorageProfile::getIncompatibleGroups)
-                .map(groups -> List.of(groups.split(",")).contains(group)).orElse(false);
+        return true;
     }
 }

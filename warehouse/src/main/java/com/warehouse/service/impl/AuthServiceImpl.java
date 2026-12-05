@@ -32,6 +32,6 @@ public class AuthServiceImpl implements com.warehouse.service.AuthService {
             throw new AppException(ErrorCode.UNAUTHORIZED, "Tên đăng nhập hoặc mật khẩu không hợp lệ");
         }
         return new AuthResponse(tokens.issue(user), "Bearer", config.expirationSeconds(),
-                user.getUsername(), user.getFullName(), user.getRole(), user.getCarrierName());
+                user.getUsername(), user.getFullName(), user.getRole());
     }
 }

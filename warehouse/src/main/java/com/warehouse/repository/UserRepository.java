@@ -7,9 +7,9 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-/** Cổng truy cập bảng users. */
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsernameIgnoreCase(String username);
     List<User> findAllByRoleOrderByUsername(Role role);
+    long countByRoleAndActiveTrue(Role role);
 }

@@ -7,7 +7,6 @@ import com.warehouse.entity.enums.Role;
 import com.warehouse.exception.AppException;
 import com.warehouse.exception.ErrorCode;
 import com.warehouse.mapper.UserMapper;
-import com.warehouse.repository.SupplierRepository;
 import com.warehouse.repository.UserRepository;
 import com.warehouse.service.UserService;
 import java.nio.charset.StandardCharsets;
@@ -26,7 +25,6 @@ import static com.warehouse.util.WarehouseRules.*;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository users;
-    private final SupplierRepository suppliers;
     private final PasswordEncoder passwords;
     private final Clock clock;
     private final AccountActor actor;
@@ -57,7 +55,7 @@ public class UserServiceImpl implements UserService {
         user.setUsername(username);
         user.setPasswordHash(passwords.encode(request.password()));
         user.setCreatedAt(LocalDateTime.now(clock));
-        apply(user, request.fullName(), request.email(), request.phone(), request.addr(), request.role(), request.supplierId(), request.carrierName());
+        apply(user, request.fullName(), request.email(), request.phone(), request.addr(), request.role());
         user.setActive(true);
         return UserMapper.toResponse(users.save(user));
     }
@@ -68,26 +66,30 @@ public class UserServiceImpl implements UserService {
         User user = find(id);
         state(!actor.require().getId().equals(id) || (request.active() && request.role() == Role.ADMIN),
                 "Không thể tự khóa hoặc hạ quyền tài khoản quản trị đang đăng nhập");
-        apply(user, request.fullName(), request.email(), request.phone(), request.addr(), request.role(), request.supplierId(), request.carrierName());
+        apply(user, request.fullName(), request.email(), request.phone(), request.addr(), request.role());
         user.setActive(request.active());
         return UserMapper.toResponse(user);
     }
 
-    private void apply(User user, String name, String email, String phone, String address, Role role, Long supplierId, String carrierName) {
-        require((role == Role.SUPPLIER) == (supplierId != null), "supplierId",
-                "Chọn nhà cung cấp cho tài khoản SUPPLIER");
+    @Override
+    public UserResponse deleteUser(Long id) {
+        lock.acquire();
+        User requester = actor.require();
+        User user = find(id);
+        state(!requester.getId().equals(user.getId()), "Không thể xóa tài khoản đang đăng nhập");
+        if (user.isActive() && user.getRole() == Role.ADMIN) {
+            state(users.countByRoleAndActiveTrue(Role.ADMIN) > 1, "Không thể xóa quản trị viên đang hoạt động cuối cùng");
+        }
+        user.setActive(false);
+        return UserMapper.toResponse(user);
+    }
+
+    private void apply(User user, String name, String email, String phone, String address, Role role) {
         user.setFullName(text(name, "fullName"));
         user.setEmail(optional(email));
         user.setPhone(optional(phone));
         user.setAddr(optional(address));
         user.setRole(role);
-        String carrier = optional(carrierName);
-        require(role != Role.DISPATCHER || carrier != null, "carrierName", "Chọn đơn vị vận chuyển cho điều phối viên");
-        require(carrier == null || role == Role.DISPATCHER || role == Role.DRIVER, "carrierName",
-                "Chỉ tài xế và điều phối viên có đơn vị vận chuyển");
-        user.setCarrierName(carrier == null ? null : code(carrier, "carrierName"));
-        user.setSupplier(supplierId == null ? null : suppliers.findById(supplierId)
-                .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Không tìm thấy nhà cung cấp")));
     }
 
     private User find(Long id) {

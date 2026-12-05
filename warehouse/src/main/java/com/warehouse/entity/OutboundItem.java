@@ -1,12 +1,15 @@
 package com.warehouse.entity;
 
 import jakarta.persistence.*;
+
 import java.math.BigDecimal;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-/** Ánh xạ bảng outbound_items. */
 @Entity
 @Table(name = "outbound_items")
 @Getter
@@ -16,6 +19,7 @@ public class OutboundItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "outbound_item_id")
+    @JdbcTypeCode(SqlTypes.INTEGER)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -30,15 +34,21 @@ public class OutboundItem {
     @JoinColumn(name = "inventory_id", nullable = true)
     private Inventory inventory;
 
-    @Column(name = "qty_requested", nullable = false, precision = 18, scale = 3)
+    @JdbcTypeCode(SqlTypes.INTEGER)
+    @Column(name = "qty_requested", nullable = false)
     private BigDecimal qtyRequested;
 
-    @Column(name = "qty_picked", nullable = false, precision = 18, scale = 3)
+    @JdbcTypeCode(SqlTypes.INTEGER)
+    @Column(name = "qty_picked", nullable = false)
     private BigDecimal qtyPicked;
 
-    @Column(name = "storage_condition")
+    @JdbcTypeCode(SqlTypes.INTEGER)
+    @Column(name = "qty_reserved", nullable = false)
+    private BigDecimal qtyReserved;
+
+    @Transient
     private String storageCondition;
 
-    @Column(name = "unit_price", nullable = false, precision = 18, scale = 3)
+    @Column(name = "unit_price", precision = 15, scale = 2)
     private BigDecimal unitPrice;
 }

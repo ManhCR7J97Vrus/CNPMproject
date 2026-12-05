@@ -1,9 +1,8 @@
 import {logout, requireRole, roleName} from "../auth.js";
-
 export const warehouse = ["STAFF", "MANAGER"];
-export const inboundRoles = [...warehouse, "SUPPLIER"];
+export const inboundRoles = warehouse;
 export const outboundRoles = [...warehouse, "CUSTOMER"];
-export const shippingRoles = [...warehouse, "DISPATCHER", "DRIVER"];
+export const shippingRoles = [...warehouse, "DRIVER"];
 
 const navigation = [
     ["dashboard.html", "Tổng quan", null],
@@ -15,26 +14,18 @@ const navigation = [
     ["transfer.html", "Chuyển ô", warehouse],
     ["products.html", "Hàng hóa", warehouse],
     ["suppliers.html", "Nhà cung cấp", warehouse],
-    ["stocktake.html", "Kiểm kê và cách ly", warehouse],
     ["reports.html", "Báo cáo và cảnh báo", ["MANAGER"]],
     ["batch-trace.html", "Truy vết lô", ["MANAGER"]],
-    ["support.html", "Hỗ trợ đơn hàng", ["CUSTOMER", "MANAGER"]],
     ["users.html", "Tài khoản", ["ADMIN"]],
 ];
 
 export const statuses = {
-    DRAFT: "Nháp", EXPECTED: "Dự kiến nhận", PENDING_CONFIRMATION: "Chờ xác nhận", CONFIRMED: "Đã xác nhận",
-    RECEIVED: "Đã nhập", REQUESTED: "Chờ duyệt", APPROVED: "Đã duyệt", PICKED: "Đã lấy", PACKED: "Đã đóng gói",
-    DISPATCH_ISSUED: "Lập phiếu xuất", HANDED_OVER: "Đã bàn giao", CANCEL_REQUESTED: "Yêu cầu hủy",
-    CANCEL_PENDING_RETURN: "Chờ trả về ô", CANCELLED: "Đã hủy", REALLOCATED: "Đã đổi lô",
-    PENDING_ASSIGNMENT: "Chờ phân công", SHIPMENT_REQUESTED: "Yêu cầu vận chuyển", ASSIGNED: "Đã phân công",
-    AWAITING_DRIVER: "Chờ tài xế xác nhận", WAREHOUSE_CHECKED: "Kho đã đối chiếu kiện", DISPATCHED: "Đang giao",
-    DELIVERED: "Đã giao", FAILED: "Giao thất bại", LATE_PICKUP: "Nhận trễ", NO_SHOW: "Không đến",
-    REDELIVERY: "Hẹn giao lại", RETURN_REQUESTED: "Yêu cầu hoàn", COUNTED: "Chờ duyệt", NEEDS_RECOUNT: "Cần đếm lại",
-    COMPLETED: "Đã cách ly", NEW: "Mới", IN_PROGRESS: "Đang xử lý", RESOLVED: "Đã giải quyết",
-    NORMAL: "Thường", EXPRESS: "Nhanh", URGENT: "Hỏa tốc", AVAILABLE: "Sử dụng được",
-    GOOD: "Đạt", DAMAGED: "Hỏng", QUARANTINE: "Cách ly", EXPIRED: "Hết hạn",
-    INBOUND: "Nhập", RETURN: "Nhập hoàn", OUTBOUND: "Xuất", TRANSFER: "Chuyển ô", ADJUSTMENT: "Điều chỉnh",
+    DRAFT: "Nháp", RECEIVED: "Đã nhận, chờ xác nhận", CONFIRMED: "Đã xác nhận nhập",
+    NEW: "Chờ duyệt", APPROVED: "Đã duyệt", PICKING: "Đang lấy hàng", PACKED: "Đã đóng gói",
+    HANDED_OVER: "Đã bàn giao", CANCELLED: "Đã hủy", ASSIGNED: "Đã phân công", LATE: "Nhận trễ", REFUSED: "Không nhận",
+    EXPRESS: "Nhanh", STANDARD: "Tiêu chuẩn", OK: "Đạt", GOOD: "Đạt", DAMAGED: "Hỏng", SUSPECT: "Nghi vấn",
+    QUARANTINE: "Cách ly", EXPIRED: "Hết hạn", IN: "Nhập", OUT: "Xuất", ADJUST: "Điều chỉnh",
+    RESERVE: "Giữ chỗ", RELEASE: "Trả giữ chỗ", TRANSFER: "Chuyển ô",
     MISSING_ITEMS: "Thiếu hàng", DAMAGED_ITEMS: "Hàng hỏng", DELIVERY: "Giao nhận", OTHER: "Khác",
 };
 
@@ -62,9 +53,12 @@ export const skuText = product => product.skuCode + " · " + product.name;
 export const optionRows = (rows, name) => rows.map(row => [row.id, name(row)]);
 
 export function badge(value) {
-    const waiting = ["DRAFT", "EXPECTED", "PENDING_CONFIRMATION", "REQUESTED", "COUNTED", "PENDING_ASSIGNMENT", "AWAITING_DRIVER", "NEW"];
-    const blocked = ["CANCEL_PENDING_RETURN", "CANCELLED", "FAILED", "NEEDS_RECOUNT", "EXPIRED"];
-    return h("span", {class: "status", "data-tone": blocked.includes(value) ? "blocked" : waiting.includes(value) ? "waiting" : null}, label(value));
+    const waiting = ["DRAFT", "RECEIVED", "NEW"];
+    const blocked = ["CANCELLED", "REFUSED", "EXPIRED"];
+    return h("span", {
+        class: "status",
+        "data-tone": blocked.includes(value) ? "blocked" : waiting.includes(value) ? "waiting" : null
+    }, label(value));
 }
 
 export function href(page, query = {}) {
@@ -121,6 +115,7 @@ export function mount(title, roles, render) {
     document.title = heading + " | Kho trung chuyển";
     const content = h("div", {class: "page-content"});
     main.replaceChildren(h("h1", {}, heading), content);
+
     async function refresh(message) {
         content.replaceChildren(h("p", {class: "muted", role: "status"}, "Đang tải…"));
         try {
@@ -131,6 +126,7 @@ export function mount(title, roles, render) {
                 button("Thử lại", () => refresh()));
         }
     }
+
     refresh();
 }
 
@@ -222,6 +218,7 @@ export function form(content, submitLabel, submit, extra = {}) {
 export function records(specs, initial, makeRow) {
     let next = 0;
     const list = h("div", {class: "stack"});
+
     function add(value = {}) {
         const key = next++;
         const row = h("fieldset", {},
@@ -234,6 +231,7 @@ export function records(specs, initial, makeRow) {
         row.dataset.key = key;
         list.append(row);
     }
+
     (initial?.length ? initial : [{}]).forEach(add);
     return {
         element: stack(list, button("Thêm dòng", () => add())),
