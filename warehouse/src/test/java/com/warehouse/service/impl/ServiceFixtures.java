@@ -97,6 +97,9 @@ public final class ServiceFixtures {
     }
 
     // ----- Dựng service -----
+    public static LocationServiceImpl locationService(Repos r) {
+        return new LocationServiceImpl(r.locations, r.inventory, r.products, storage(r), lock());
+    }
 
     public static InboundOrderServiceImpl inboundService(Repos r) {
         return new InboundOrderServiceImpl(r.inboundOrders, r.inboundItems, r.suppliers, r.products, r.batches,
