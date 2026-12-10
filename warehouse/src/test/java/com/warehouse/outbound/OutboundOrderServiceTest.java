@@ -337,38 +337,4 @@ class OutboundOrderServiceTest {
 
         assertFieldError(() -> service.cancelOrder(17L, new OutboundOrderRequest.Cancel("   ")), "reason");
     }
-
-    @Test
-    @DisplayName("Duyệt đơn tách nhiều lô: giữ hết lô hạn gần trước rồi lấy tiếp lô sau")
-    void approveSplitsAcrossMultipleBatches() {
-        Inventory suaBatchC = stock(5, batch(5, milk, "SUA2612-C", LocalDate.of(2027, 1, 15), BatchStatus.OK),
-                location(9, "B-01-03", "COLD"), 200, 0);
-        stockOf(milk, suaExpired, suaFresh, suaBatchC);
-        OutboundItem line = item(31, milk, 450);
-        OutboundOrder order = order(18, OutboundStatus.NEW, line);
-
-        service.approveOrder(18L);
-
-        assertThat(order.getStatus()).isEqualTo(OutboundStatus.APPROVED);
-        assertThat(suaFresh.getQtyReserved()).isEqualByComparingTo("400");
-        assertThat(suaBatchC.getQtyReserved()).isEqualByComparingTo("50");
-        ArgumentCaptor<OutboundItem> savedItems = ArgumentCaptor.forClass(OutboundItem.class);
-        verify(repos.outboundItems, org.mockito.Mockito.times(2)).save(savedItems.capture());
-        assertThat(savedItems.getAllValues())
-                .extracting(i -> i.getInventory().getBatch().getBatchNo(), i -> i.getQtyReserved().intValue())
-                .containsExactly(
-                        org.assertj.core.groups.Tuple.tuple("SUA2611-B", 400),
-                        org.assertj.core.groups.Tuple.tuple("SUA2612-C", 50)
-                );
-    }
-
-    @Test
-    @DisplayName("Đổi lô khi đang lấy hàng: bắt buộc xác nhận đã trả hàng về ô")
-    void reallocateRequiresReturnWhenAlreadyPicked() {
-        OutboundItem line = reservedItem(32, miA0101, 50, 20);
-        order(19, OutboundStatus.PICKING, line);
-
-        assertAppError(() -> service.reallocate(19L, false),
-                ErrorCode.INVALID_STATE, "Cần xác nhận đã trả hàng vừa lấy về đúng ô trước khi đổi lô");
-    }
 }

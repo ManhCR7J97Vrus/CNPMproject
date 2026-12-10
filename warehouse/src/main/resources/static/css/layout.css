@@ -1,5 +1,9 @@
 .app-header {
-    min-height: 3.7rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: 4.3rem;
+    box-shadow: 0 3px 14px rgb(14 47 38 / 15%);
     background: #13493d;
     color: #f4f8f4;
     display: flex;
@@ -15,9 +19,77 @@
 }
 
 .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .7rem;
     text-decoration: none;
     font-weight: 720;
     font-size: 1.12rem;
+}
+
+.brand-logo {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 2.6rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid #4d8973;
+    border-radius: .75rem;
+    background: #1b5e4e;
+    color: #d9f5e5;
+}
+
+.brand-logo-roof {
+    position: absolute;
+    top: .48rem;
+    left: .72rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-top: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: rotate(45deg);
+    border-radius: 2px 0 0;
+}
+
+.brand-logo-building {
+    position: absolute;
+    top: 1rem;
+    left: .5rem;
+    width: 1.45rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-top: 0;
+    border-radius: 0 0 2px 2px;
+}
+
+.brand-logo-door {
+    position: absolute;
+    top: 1.35rem;
+    left: .86rem;
+    width: .45rem;
+    height: .65rem;
+    border: 2px solid currentColor;
+    border-bottom: 0;
+}
+
+.brand-logo-parcel {
+    position: absolute;
+    right: .26rem;
+    bottom: .3rem;
+    width: .7rem;
+    height: .7rem;
+    border: 2px solid #1b5e4e;
+    border-radius: 3px;
+    background: #f1cf8b;
+}
+
+.brand-logo-parcel::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - .5px);
+    height: .2rem;
+    border-left: 1px solid #745c2e;
 }
 
 .header-account {
@@ -26,6 +98,15 @@
     align-items: center;
     gap: .75rem;
     font-size: .9rem;
+}
+
+.account-profile {
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.account-profile:hover {
+    text-decoration: underline;
 }
 
 .shell {
@@ -96,7 +177,7 @@ main {
 
 .login-view .brand {
     color: var(--accent-strong);
-    display: inline-block;
+    display: inline-flex;
     margin-bottom: 1.15rem;
 }
 

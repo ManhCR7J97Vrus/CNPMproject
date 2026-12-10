@@ -16,6 +16,18 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final UserService service;
 
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public UserResponse getProfile() {
+        return service.getProfile();
+    }
+
+    @PutMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public UserResponse updateProfile(@Valid @RequestBody UserRequest.Profile request) {
+        return service.updateProfile(request);
+    }
+
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public List<UserResponse> listUsers() {

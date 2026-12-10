@@ -1,0 +1,12 @@
+# Chuẩn hóa xuống dòng: kho Git lưu LF, máy Windows vẫn làm việc với CRLF bình thường.
+* text=auto
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.docx binary
+*.xlsx binary
+*.pdf binary
+*.zip binary

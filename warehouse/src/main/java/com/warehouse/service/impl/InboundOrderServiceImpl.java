@@ -45,7 +45,9 @@ public class InboundOrderServiceImpl implements InboundOrderService {
     public List<InboundOrderResponse> listInboundOrders(String reference) {
         actor.require();
         String filter = optional(reference);
-        return orders.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id")).stream().filter(o -> filter == null || filter.equalsIgnoreCase(o.getOrderNo())).map(this::response).toList();
+        return orders.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id")).stream()
+                .filter(o -> filter == null || o.getOrderNo().toLowerCase(Locale.ROOT).contains(filter.toLowerCase(Locale.ROOT)))
+                .map(this::response).toList();
     }
 
     @Override
@@ -77,6 +79,8 @@ public class InboundOrderServiceImpl implements InboundOrderService {
         require(supplierId != null, "supplierId", "Cần chọn nhà cung cấp");
         Supplier supplier = suppliers.findById(supplierId).orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND));
         state(supplier.isActive(), "Nhà cung cấp đã ngừng hoạt động");
+        require(request.expectedAt() == null || !request.expectedAt().toLocalDate().isBefore(ledger.today()),
+                "expectedAt", "Ngày dự kiến nhận không được trước ngày hiện tại");
         order.setSupplier(supplier);
         order.setExpectedAt(request.expectedAt());
         boolean existing = order.getId() != null;
@@ -86,6 +90,8 @@ public class InboundOrderServiceImpl implements InboundOrderService {
         }
         List<InboundItem> lines = request.items().stream().map(line -> {
             Product product = products.findById(line.productId()).filter(Product::isActive).orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "SKU không tồn tại hoặc đã ngừng hoạt động"));
+            require(product.getSuppliers().stream().anyMatch(source -> source.getId().equals(supplierId)),
+                    "productId", "SKU " + product.getSkuCode() + " không thuộc nhà cung cấp đã chọn");
             BigDecimal cost = line.unitCost() == null ? ZERO : amount(line.unitCost(), "unitCost");
             require(cost.scale() <= 2 && cost.precision() <= 15, "unitCost", "Đơn giá dùng tối đa 15 chữ số và 2 số lẻ");
             BigDecimal quantity = positive(line.qtyOrdered(), "qtyOrdered");
@@ -120,6 +126,7 @@ public class InboundOrderServiceImpl implements InboundOrderService {
         require(wholeQuantity(received), "qtyReceived", "Database hiện tại chỉ hỗ trợ số nguyên trong giới hạn INT");
         if (received.signum() > 0) {
             checkDates(line.getProduct(), input.mfgDate(), input.expiryDate());
+            checkAcceptedExpiry(condition, input.expiryDate());
             require(input.locationId() != null, "locationId", "Cần chọn ô cho hàng đã nhận");
             require(normalizeBatch(input.batchNo()) != null, "batchNo", "Cần mã lô cho hàng đã nhận");
         }
@@ -167,6 +174,8 @@ public class InboundOrderServiceImpl implements InboundOrderService {
     }
 
     private void approveLine(InboundOrder order, InboundItem line, InboundOrderRequest.Placement input, Map<StorageZone, List<Batch>> planned) {
+        checkDates(line.getProduct(), line.getMfgDate(), line.getExpiryDate());
+        checkAcceptedExpiry(line.getItemCondition(), line.getExpiryDate());
         if (input != null) {
             line.setLocation(location(input.locationId()));
             if (input.batchNo() != null) {
@@ -230,6 +239,11 @@ public class InboundOrderServiceImpl implements InboundOrderService {
     private static void checkDates(Product product, LocalDate mfg, LocalDate expiry) {
         require(!product.isHasExpiry() || expiry != null, "expiryDate", "Cần hạn dùng của " + product.getSkuCode());
         require(mfg == null || expiry == null || !expiry.isBefore(mfg), "expiryDate", "Hạn dùng phải từ ngày sản xuất trở đi");
+    }
+
+    private void checkAcceptedExpiry(ItemCondition condition, LocalDate expiry) {
+        require(condition != ItemCondition.GOOD || expiry == null || !expiry.isBefore(ledger.today()),
+                "expiryDate", "Hàng đã hết hạn không được ghi nhận Đạt. Cần phân loại lại tình trạng hàng");
     }
 
     private static String normalizeBatch(String batch) {

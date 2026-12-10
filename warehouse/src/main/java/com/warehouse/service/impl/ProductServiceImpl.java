@@ -11,6 +11,7 @@ import com.warehouse.exception.AppException;
 import com.warehouse.exception.ErrorCode;
 import com.warehouse.mapper.ProductMapper;
 import com.warehouse.repository.ProductRepository;
+import com.warehouse.repository.SupplierRepository;
 import com.warehouse.repository.ServiceLevelRepository;
 import com.warehouse.repository.StorageProfileRepository;
 import com.warehouse.service.ProductService;
@@ -32,6 +33,7 @@ import static com.warehouse.util.WarehouseRules.*;
 @RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
     private final ProductRepository products;
+    private final SupplierRepository suppliers;
     private final StorageProfileRepository storageProfiles;
     private final ServiceLevelRepository serviceLevels;
     private final StockWriteLock lock;
@@ -90,6 +92,13 @@ public class ProductServiceImpl implements ProductService {
         require(optional(request.isolationGroup()) == null, "isolationGroup", "Database hiện tại không lưu nhóm cách ly");
         product.setPerishable(false);
         product.setIsolationGroup(null);
+        if (request.supplierIds() != null) {
+            var ids = new HashSet<>(request.supplierIds());
+            var selected = suppliers.findAllById(ids);
+            require(selected.size() == ids.size(), "supplierIds", "Nhà cung cấp không tồn tại");
+            product.getSuppliers().clear();
+            product.getSuppliers().addAll(selected);
+        }
         return ProductMapper.toResponse(products.save(product));
     }
 

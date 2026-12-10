@@ -31,6 +31,10 @@ public class Shipment {
     @Column(name = "driver_name", length = 100)
     private String driverName;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "driver_user_id")
+    private User driver;
+
     @Column(name = "driver_phone", length = 20)
     private String driverPhone;
 

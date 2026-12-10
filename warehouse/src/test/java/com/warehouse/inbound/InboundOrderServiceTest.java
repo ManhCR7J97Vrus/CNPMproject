@@ -67,6 +67,7 @@ class InboundOrderServiceTest {
         ServiceFixtures.signIn(repos, staff);
         binhMinh = supplier(1, "Công ty TNHH Thực phẩm Bình Minh", true);
         noodles = noodles();
+        noodles.getSuppliers().add(binhMinh);
         a0103 = location(3, "A-01-03", "AMBIENT");
         when(repos.suppliers.findById(1L)).thenReturn(Optional.of(binhMinh));
         when(repos.products.findById(1L)).thenReturn(Optional.of(noodles));
@@ -126,6 +127,43 @@ class InboundOrderServiceTest {
     @DisplayName("Số lượng dự kiến bằng 0 bị từ chối")
     void zeroQuantity() {
         assertFieldError(() -> service.createInbound(draft(BigDecimal.ZERO)), "qtyOrdered");
+    }
+
+    @Test
+    void rejectPastExpectedDate() {
+        var request = new InboundOrderRequest.Write(1L, ServiceFixtures.NOW.minusDays(1), draft(qty(1)).items());
+        assertFieldError(() -> service.createInbound(request), "expectedAt");
+        verify(repos.inboundOrders, never()).save(any());
+    }
+
+    @Test
+    void rejectSkuOutsideSupplierCatalog() {
+        noodles.getSuppliers().clear();
+        assertFieldError(() -> service.createInbound(draft(qty(1))), "productId");
+        verify(repos.inboundItems, never()).saveAll(any());
+    }
+
+    @Test
+    void rejectExpiredGoodAtReceiptAndConfirmation() {
+        InboundItem line = line(20, noodles, 1);
+        order(InboundStatus.DRAFT, line);
+        LocalDate expired = ServiceFixtures.NOW.toLocalDate().minusDays(1);
+        assertFieldError(() -> service.receiveInbound(12L,
+                received(20, 1, ItemCondition.GOOD, "QA-EXPIRED", MFG, expired, null)), "expiryDate");
+        order(InboundStatus.RECEIVED, line);
+        line.setQtyReceived(qty(1));
+        line.setMfgDate(MFG);
+        line.setExpiryDate(expired);
+        assertFieldError(() -> service.confirmInbound(12L, null), "expiryDate");
+        verify(repos.batches, never()).save(any());
+    }
+
+    @Test
+    void searchReferenceMatchesPartIgnoringCase() {
+        InboundOrder order = order(InboundStatus.DRAFT, line(20, noodles, 1));
+        when(repos.inboundOrders.findAll(any(org.springframework.data.domain.Sort.class))).thenReturn(List.of(order));
+        assertThat(service.listInboundOrders("test-0012")).hasSize(1);
+        assertThat(service.listInboundOrders("missing")).isEmpty();
     }
 
     // ----- Đối chiếu hàng thực nhận -----

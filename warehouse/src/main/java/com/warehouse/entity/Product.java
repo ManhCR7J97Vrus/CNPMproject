@@ -2,6 +2,8 @@ package com.warehouse.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -19,6 +21,11 @@ public class Product {
     @Column(name = "product_id")
     @JdbcTypeCode(SqlTypes.INTEGER)
     private Long id;
+
+    @ManyToMany
+    @JoinTable(name = "supplier_products", joinColumns = @JoinColumn(name = "product_id"),
+            inverseJoinColumns = @JoinColumn(name = "supplier_id"))
+    private Set<Supplier> suppliers = new HashSet<>();
 
     @Column(name = "sku_code", nullable = false, unique = true, length = 30)
     private String skuCode;

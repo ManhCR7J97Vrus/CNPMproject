@@ -32,6 +32,20 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    public UserResponse getProfile() {
+        return UserMapper.toResponse(actor.require());
+    }
+
+    @Override
+    public UserResponse updateProfile(UserRequest.Profile request) {
+        lock.acquire();
+        User user = actor.require();
+        applyContact(user, request.fullName(), request.email(), request.phone(), request.addr());
+        return UserMapper.toResponse(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<UserResponse> listUsers() {
         return users.findAll(Sort.by("username")).stream().map(UserMapper::toResponse).toList();
     }
@@ -85,11 +99,15 @@ public class UserServiceImpl implements UserService {
     }
 
     private void apply(User user, String name, String email, String phone, String address, Role role) {
+        applyContact(user, name, email, phone, address);
+        user.setRole(role);
+    }
+
+    private void applyContact(User user, String name, String email, String phone, String address) {
         user.setFullName(text(name, "fullName"));
         user.setEmail(optional(email));
         user.setPhone(optional(phone));
         user.setAddr(optional(address));
-        user.setRole(role);
     }
 
     private User find(Long id) {

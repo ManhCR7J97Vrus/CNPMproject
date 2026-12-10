@@ -236,3 +236,37 @@ legend {
 .login-view button {
     margin-top: .3rem;
 }
+
+.outbound-status-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.outbound-status-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: .5rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: var(--white);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.outbound-status-nav a:hover {
+    background: #e7f2ee;
+}
+
+.outbound-status-nav a[aria-current="page"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.outbound-results table {
+    min-width: 46rem;
+}
