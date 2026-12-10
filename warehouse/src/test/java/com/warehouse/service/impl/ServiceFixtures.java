@@ -112,6 +112,22 @@ public final class ServiceFixtures {
                 new PickingPlanner(r.inventory, ledger, storage(r)), lock(), ledger);
     }
 
+    public static MovementServiceImpl movementService(Repos r) {
+        return new MovementServiceImpl(r.movements, r.batches, r.locations, ledger(r), actor(r), lock());
+    }
+
+    public static InventoryServiceImpl inventoryService(Repos r) {
+        return new InventoryServiceImpl(r.inventory, ledger(r));
+    }
+
+    public static BatchServiceImpl batchService(Repos r) {
+        return new BatchServiceImpl(r.batches, r.inventory, r.products, r.movements, ledger(r));
+    }
+
+    public static ReportServiceImpl reportService(Repos r) {
+        return new ReportServiceImpl(r.movements, r.products, r.outboundOrders, batchService(r), clock());
+    }
+
     private static StockWriteLock lock() {
         return mock(StockWriteLock.class);
     }
