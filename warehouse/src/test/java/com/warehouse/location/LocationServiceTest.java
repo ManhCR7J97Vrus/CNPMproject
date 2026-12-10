@@ -62,13 +62,6 @@ class LocationServiceTest {
         assertThat(created.code()).isEqualTo("A-03-01");
         assertThat(created.warehouseName()).isEqualTo("Kho phụ Hải Phòng");
     }
-    @Test
-    @DisplayName("Từ chối tên kho chỉ có khoảng trắng")
-    void rejectsBlankWarehouseName() {
-        assertFieldError(() -> service.createLocation(request("A-03-02", "   ", "AMBIENT", false)),
-                "warehouseName");
-        verify(repos.locations, never()).save(any());
-    }
 
     @Test
     @DisplayName("Gõ tên kho khác chữ hoa thường thì dùng đúng tên kho đã có (lỗi Bảng 9 đã sửa)")

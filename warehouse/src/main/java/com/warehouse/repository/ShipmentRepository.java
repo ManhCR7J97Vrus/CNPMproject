@@ -8,6 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ShipmentRepository extends JpaRepository<Shipment, Long> {
     Optional<Shipment> findFirstByOutboundOrderIdOrderByIdDesc(Long orderId);
-    java.util.List<Shipment> findByDriverNameOrderByIdDesc(String driverName);
+    java.util.List<Shipment> findByDriverIdOrderByIdDesc(Long driverId);
     boolean existsByTrackingNoIgnoreCase(String trackingNo);
 }

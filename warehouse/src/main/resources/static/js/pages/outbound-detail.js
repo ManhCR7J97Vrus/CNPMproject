@@ -5,6 +5,7 @@ import {
     table, textValue
 } from "../components/ui.js";
 import {optionalText, positiveAmount, positiveWhole, requiredText} from "../components/editor.js";
+import {outboundPages} from "../outbound-statuses.js";
 
 const stockColumns = [
     ["SKU", "skuCode"], ["Lô", "batchNo"], ["Ô", "location"],
@@ -21,7 +22,8 @@ mount("Chi tiết đơn xuất", outboundRoles, async (account, refresh) => {
     const sent = order.status === "HANDED_OVER";
     const active = !sent && order.status !== "CANCELLED";
     const requestOpen = ["NEW", "APPROVED", "PICKING", "PACKED"].includes(order.status);
-    const header = panel(order.orderNo, stack(inline(badge(order.status)),
+    const listPage = outboundPages.find(page => page.status === order.status)?.page ?? "outbound-list.html";
+    const header = panel(order.orderNo, stack(inline(badge(order.status), actionLink("Về danh sách", listPage)),
         details([
             ["Khách hàng", order.customerName], ["Địa chỉ giao", order.shippingAddress],
             ["Dịch vụ", label(order.priority)], ["Hạn giao", dateTime(order.deliveryDeadline)],

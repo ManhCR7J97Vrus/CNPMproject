@@ -65,19 +65,25 @@ class StockAlertTest {
     }
 
     @Test
-    @DisplayName("Chỉ định 30 ngày thì gồm cả lô hết hạn trong 30 ngày tới, sắp xếp theo hạn dùng")
+    @DisplayName("Chỉ định 30 ngày loại lô đã hết hạn, sắp xếp theo hạn dùng")
     void expiringWithinGivenDays() {
         assertThat(service.expiringAlerts(30)).extracting(BatchResponse::batchNo)
-                .containsExactly("SCH2610-A", "BQ2509-A", "SUA2611-B");
+                .containsExactly("BQ2509-A", "SUA2611-B");
     }
 
     @Test
     @DisplayName("Lô đã quá hạn được báo trạng thái Hết hạn")
     void expiredBatchStatus() {
-        BatchResponse yogurt = service.expiringAlerts(0).stream()
+        BatchResponse yogurt = service.alerts().expired().stream()
                 .filter(b -> b.batchNo().equals("SCH2610-A")).findFirst().orElseThrow();
 
         assertThat(yogurt.status()).isEqualTo(BatchStatus.EXPIRED);
+    }
+
+    @Test
+    void expiringAndExpiredAlertsAgree() {
+        assertThat(service.expiringAlerts(null)).isEqualTo(service.alerts().expiring());
+        assertThat(service.expiringAlerts(0)).isEmpty();
     }
 
     @Test

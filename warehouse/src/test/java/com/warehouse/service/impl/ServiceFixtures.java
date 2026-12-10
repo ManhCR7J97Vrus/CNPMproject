@@ -97,6 +97,19 @@ public final class ServiceFixtures {
     }
 
     // ----- Dựng service -----
+
+    public static UserServiceImpl userService(Repos r, PasswordEncoder passwords) {
+        return new UserServiceImpl(r.users, passwords, clock(), actor(r), lock());
+    }
+
+    public static SupplierServiceImpl supplierService(Repos r) {
+        return new SupplierServiceImpl(r.suppliers, lock());
+    }
+
+    public static ProductServiceImpl productService(Repos r) {
+        return new ProductServiceImpl(r.products, r.suppliers, r.storageProfiles, r.serviceLevels, lock(), storage(r));
+    }
+
     public static LocationServiceImpl locationService(Repos r) {
         return new LocationServiceImpl(r.locations, r.inventory, r.products, storage(r), lock());
     }
@@ -110,6 +123,10 @@ public final class ServiceFixtures {
         StockLedger ledger = ledger(r);
         return new OutboundOrderServiceImpl(r.outboundOrders, r.outboundItems, r.products, r.shipments, actor(r),
                 new PickingPlanner(r.inventory, ledger, storage(r)), lock(), ledger);
+    }
+
+    public static ShipmentServiceImpl shipmentService(Repos r) {
+        return new ShipmentServiceImpl(r.shipments, r.outboundOrders, r.users, actor(r), lock());
     }
 
     public static MovementServiceImpl movementService(Repos r) {

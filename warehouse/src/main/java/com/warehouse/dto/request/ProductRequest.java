@@ -13,7 +13,8 @@ public final class ProductRequest {
                         @Size(max = 100) String category, @NotBlank @Size(max = 20) String unit,
                         boolean hasExpiry, @PositiveOrZero int expiryAlertDays,
                         @NotBlank @Size(max = 30) String storageCondition, @NotNull @PositiveOrZero BigDecimal minStock,
-                        boolean active, boolean perishable, @Size(max = 255) String isolationGroup) {}
+                        boolean active, boolean perishable, @Size(max = 255) String isolationGroup,
+                        List<@NotNull @Positive Long> supplierIds) {}
 
     public record Profile(
             @Digits(integer = 4, fraction = 2) BigDecimal temperatureMin,

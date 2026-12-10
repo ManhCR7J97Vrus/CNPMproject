@@ -57,11 +57,14 @@ mount("Báo cáo và cảnh báo", ["MANAGER"], async () => {
         URL.revokeObjectURL(fileUrl);
     });
     await load(initial);
+    const lowStockPanel = panel("SKU dưới tồn tối thiểu", table([
+        ["SKU", "skuCode"], ["Hàng hóa", "productName"], ["Tồn khả dụng", row => qty(row.qtyAvailable)],
+        ["Tồn tối thiểu", row => qty(row.minStock)],
+    ], lowStock));
+    lowStockPanel.id = "low-stock";
+    if (location.hash === "#low-stock") requestAnimationFrame(() => lowStockPanel.scrollIntoView());
     return stack(panel("Nhập xuất tồn theo kỳ", stack(search, exportCsv)), output,
-        panel("SKU dưới tồn tối thiểu", table([
-            ["SKU", "skuCode"], ["Hàng hóa", "productName"], ["Tồn khả dụng", row => qty(row.qtyAvailable)],
-            ["Tồn tối thiểu", row => qty(row.minStock)],
-        ], lowStock)),
+        lowStockPanel,
         panel("Đã hết hạn · " + today, table(alertColumns, alerts.expired)),
         panel("Sắp hết hạn · " + today, table(alertColumns, alerts.expiring)));
 });

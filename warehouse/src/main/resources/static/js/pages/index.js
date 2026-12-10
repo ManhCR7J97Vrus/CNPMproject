@@ -1,6 +1,9 @@
 import {api} from "../api.js";
 import {saveSession} from "../auth.js";
 import {href, notice} from "../components/ui.js";
+import {logo} from "../components/brand.js";
+
+document.querySelector(".brand").prepend(logo());
 
 const login = document.querySelector("#login");
 const feedback = document.querySelector("#feedback");

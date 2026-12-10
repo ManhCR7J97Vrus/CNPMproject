@@ -99,6 +99,7 @@ public class BatchServiceImpl implements BatchService {
         var inStock = inventory.findByQtyOnHandGreaterThan(BigDecimal.ZERO).stream().map(Inventory::getBatch)
                 .collect(Collectors.toMap(Batch::getId, batch -> batch, (one, two) -> one));
         return inStock.values().stream().filter(batch -> batch.getProduct().isHasExpiry() && batch.getExpiryDate() != null)
+                .filter(batch -> !batch.getExpiryDate().isBefore(today))
                 .filter(batch -> !batch.getExpiryDate().isAfter(today.plusDays(withinDays == null
                         ? batch.getProduct().getExpiryAlertDays() : withinDays)))
                 .sorted(Comparator.comparing(Batch::getExpiryDate).thenComparing(Batch::getBatchNo))

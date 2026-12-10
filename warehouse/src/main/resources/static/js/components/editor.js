@@ -1,4 +1,5 @@
-import {checked, fields, form, input, numberValue, panel, textValue} from "./ui.js";
+import {checked, form, input, numberValue, textValue} from "./form.js";
+import {fields, panel} from "./layout.js";
 
 export function editor(title, specs, values, save, submitLabel = "Lưu") {
     const controls = fields(specs.map(([key, label, options = {}]) =>
@@ -7,7 +8,8 @@ export function editor(title, specs, values, save, submitLabel = "Lưu") {
         const data = Object.fromEntries(specs.filter(([, , options]) => !options?.disabled)
             .map(([key, , options = {}]) => {
                 let value;
-                if (options.type === "checkbox") value = checked(element, key);
+                if (options.multiple) value = Array.from(element.elements.namedItem(key).selectedOptions, option => Number(option.value));
+                else if (options.type === "checkbox") value = checked(element, key);
                 else if (options.type === "number" || options.numeric) value = numberValue(element, key);
                 else if (options.type === "password") value = element.elements.namedItem(key).value;
                 else value = textValue(element, key);

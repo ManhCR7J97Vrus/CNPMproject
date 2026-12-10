@@ -50,6 +50,45 @@ class UserServiceTest {
         ServiceFixtures.signOut();
     }
 
+    @Test
+    void profileIsResolvedFromSignedInUser() {
+        ServiceFixtures.signIn(repos, staff);
+        UserResponse profile = service.getProfile();
+        assertThat(profile.id()).isEqualTo(staff.getId());
+        assertThat(profile.username()).isEqualTo(staff.getUsername());
+    }
+
+    @Test
+    void editOwnContactKeepsIdentityAndPermissions() {
+        ServiceFixtures.signIn(repos, staff);
+        String passwordHash = staff.getPasswordHash();
+        String username = staff.getUsername();
+        String adminName = admin.getFullName();
+        UserResponse profile = service.updateProfile(new UserRequest.Profile(
+                "  Phạm Anh Tuấn  ", "tuan@example.com", " 0900000999 ", "  Hà Nội  "));
+        assertThat(profile.fullName()).isEqualTo("Phạm Anh Tuấn");
+        assertThat(profile.phone()).isEqualTo("0900000999");
+        assertThat(profile.addr()).isEqualTo("Hà Nội");
+        assertThat(profile.role()).isEqualTo(Role.STAFF);
+        assertThat(profile.active()).isTrue();
+        assertThat(staff.getUsername()).isEqualTo(username);
+        assertThat(staff.getPasswordHash()).isEqualTo(passwordHash);
+        assertThat(admin.getFullName()).isEqualTo(adminName);
+    }
+
+    @Test
+    void blankProfileNameIsRejected() {
+        assertFieldError(() -> service.updateProfile(new UserRequest.Profile("  ", null, null, null)), "fullName");
+    }
+
+    @Test
+    void inactiveAccountCannotEditProfile() {
+        staff.setActive(false);
+        ServiceFixtures.signIn(repos, staff);
+        assertAppError(() -> service.updateProfile(new UserRequest.Profile("Tuấn", null, null, null)),
+                ErrorCode.UNAUTHORIZED, "Cần xác thực");
+    }
+
     private static UserRequest.Create create(String username, String password, String fullName) {
         return new UserRequest.Create(username, password, fullName, "moi01@kho.vn", null, null, Role.STAFF);
     }
