@@ -106,6 +106,12 @@ public final class ServiceFixtures {
                 r.locations, lock(), actor(r), ledger(r), storage(r));
     }
 
+    public static OutboundOrderServiceImpl outboundService(Repos r) {
+        StockLedger ledger = ledger(r);
+        return new OutboundOrderServiceImpl(r.outboundOrders, r.outboundItems, r.products, r.shipments, actor(r),
+                new PickingPlanner(r.inventory, ledger, storage(r)), lock(), ledger);
+    }
+
     private static StockWriteLock lock() {
         return mock(StockWriteLock.class);
     }
