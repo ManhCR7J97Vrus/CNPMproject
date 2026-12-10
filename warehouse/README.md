@@ -1,6 +1,8 @@
 # Kho trung chuyển
 
-Ứng dụng Java 17, Spring Boot 3, MySQL và giao diện HTML/CSS/JavaScript cho các use case trong `dac_ta_use_case.md`. Backend đăng nhập bằng tài khoản trong `users`, phát JWT, kiểm tra quyền ở API và sử dụng schema trong `backupdata.sql` cùng bản nâng cấp `sql/upgrade-business-rules.sql`.
+Ứng dụng Java 17, Spring Boot 3, MySQL và giao diện HTML/CSS/JavaScript cho các nghiệp vụ quản lý kho. Backend đăng nhập bằng tài khoản trong `users`, phát JWT, kiểm tra quyền ở API và sử dụng schema trong `backupdata.sql` cùng bản nâng cấp `sql/upgrade-business-rules.sql`.
+
+Hướng dẫn cài đặt trên máy mới: xem [README ở thư mục gốc](../README.md#-cài-đặt--chạy-dự-án).
 
 ## Chạy với database hiện có
 
@@ -20,13 +22,7 @@ $env:JWT_SECRET = [Convert]::ToBase64String($jwtBytes)
 mvn spring-boot:run
 ```
 
-`spring-boot:run` dùng profile `dev`. Profile này tắt Flyway và tạo/kiểm tra schema của Hibernate, nên ứng dụng không tạo thêm bảng/cột hoặc bảng metadata khi khởi động. Địa chỉ mặc định là [http://localhost:8090](http://localhost:8090).
-
-## Chạy ngoại tuyến trên máy đã thiết lập
-
-Nhấp đúp `Chay-du-an.cmd` ở thư mục gốc dự án. File này gọi `warehouse/run-local.ps1`, khởi động MySQL cục bộ tại `127.0.0.1:33306`, chạy JAR đã đóng gói trên cổng `8090` và mở trình duyệt. Các dịch vụ chạy nền sau khi cửa sổ lệnh đóng. Nếu dịch vụ đang chạy, script sử dụng lại dịch vụ đó.
-
-Giữ nguyên `warehouse/target/warehouse-postgresql.jar` và toàn bộ `warehouse/.warehouse-local/` vì đây là bản ứng dụng, dữ liệu và thông tin kết nối của máy hiện tại. Script dùng MySQL đã thiết lập trong thư mục này. Khi chỉ mở lại ứng dụng, quá trình chạy sử dụng các tài nguyên trên máy và hoạt động khi mất Internet. Sau khi sửa mã nguồn, cần đóng gói JAR mới trước lần chạy tiếp theo. Đường dẫn Java và MySQL có thể truyền bằng tham số `-Java`, `-MySqlBin` của script nếu thay đổi vị trí cài đặt.
+`spring-boot:run` dùng profile `dev`. Profile này tắt Flyway và tắt việc tạo/kiểm tra schema của Hibernate (`ddl-auto: none`), nên ứng dụng không tạo thêm bảng/cột hoặc bảng metadata khi khởi động. Địa chỉ mặc định là [http://localhost:8090](http://localhost:8090).
 
 ## Use case đã được nối với database
 
