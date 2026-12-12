@@ -58,17 +58,21 @@ Client (HTML/CSS/JS)
 
 ## 🗄 Cơ sở dữ liệu
 
-Gồm 12 bảng chính:
+Sau khi nâng cấp, hệ thống dùng 13 bảng chính.
 
-`users` · `suppliers` · `products` · `locations` · `batches` · `inventory` · `inbound_orders` · `inbound_order_items` · `outbound_orders` · `outbound_order_items` · `shipments` · `inventory_movements`
+`users` · `suppliers` · `supplier_products` · `products` · `locations` · `batches` · `inventory` · `inbound_orders` · `inbound_items` · `outbound_orders` · `outbound_items` · `shipments` · `inventory_movements`
 
 ## 📁 Cấu trúc thư mục
 
 ```text
 CNPMproject/
 ├── backupdata.sql                 # Database MySQL mẫu
+├── compose.yaml                   # Chạy Compose từ thư mục gốc
+├── .env.example                   # Cấu hình tùy chọn
+├── run.ps1, run.sh                # Script gọi Docker Compose
 ├── README.md
 └── warehouse/
+    ├── Dockerfile
     ├── pom.xml                    # Maven, Java 17
     ├── sql/upgrade-business-rules.sql
     └── src/
@@ -82,108 +86,73 @@ CNPMproject/
 
 ## 🚀 Cài đặt & chạy dự án
 
-### 1. Chuẩn bị môi trường
+### Chạy bằng Docker Compose
 
-Cài **JDK 17 trở lên**, **Maven 3.8 trở lên**, **MySQL Server 8 trở lên** và **Git**. Có thể dùng MySQL Workbench để nhập dữ liệu. Kiểm tra trong terminal:
+Cần Docker đang chạy ở chế độ Linux containers, Docker Compose v2 và kết nối Internet cho lần build đầu. Docker sẽ tải Java 17, Maven và MySQL 8.4. Giao diện chạy cùng Spring Boot.
 
-```powershell
-java -version
-mvn -version
-git --version
+Nếu đã có mã nguồn, mở terminal ở thư mục chứa `compose.yaml`. Nếu chưa có, clone nhánh chứa bản sửa rồi chuyển vào thư mục dự án.
+
+```sh
+docker compose up --build
 ```
 
-`mvn -version` phải hiển thị Java 17 trở lên. Nếu không tìm thấy lệnh, thêm thư mục `bin` của Java/Maven/Git vào `PATH`, đặt `JAVA_HOME` trỏ tới thư mục JDK rồi mở lại terminal. Repo chưa có Maven Wrapper nên cần cài Maven riêng.
+Cũng có thể chạy `.\run.ps1` trong PowerShell hoặc `sh run.sh` trên Linux/macOS. Các script tự chuyển về thư mục gốc và nhận tùy chọn như `-d` để chạy nền. Nếu PowerShell chặn script, dùng trực tiếp lệnh Docker ở trên.
 
-### 2. Clone repo
+Đợi Spring Boot khởi động xong, rồi mở **[http://localhost:8090](http://localhost:8090)**. Kiểm tra [trạng thái API](http://localhost:8090/api/v1/health) nếu trang chưa mở được. MySQL chỉ phục vụ các container trong mạng Compose nên bạn có thể giữ MySQL riêng đang chạy trên máy.
 
-```powershell
-git clone https://github.com/ManhCR7J97Vrus/CNPMproject.git
-cd CNPMproject
+### Tài khoản dùng thử
+
+| Vai trò | Tên đăng nhập | Mật khẩu mặc định |
+|---|---|---|
+| Quản trị | `demo_admin` | `KhoDemo2026` |
+| Quản lý kho | `manager` | `KhoDemo2026` |
+| Nhân viên | `staff` | `KhoDemo2026` |
+| Khách hàng | `customer`, `customer2` | `KhoDemo2026` |
+| Tài xế | `driver` | `KhoDemo2026` |
+
+Dùng `manager` để xem hàng hóa và thử nghiệp vụ kho. Ứng dụng chỉ tạo tài khoản còn thiếu. Tài khoản `admin` có sẵn trong file SQL giữ nguyên mật khẩu cũ.
+
+**Bản này dành cho chạy thử trong môi trường riêng tư.** Mật khẩu mẫu công khai. Không dùng với dữ liệu thật hoặc mở trực tiếp ra Internet.
+
+### Đổi cổng và mật khẩu
+
+Không bắt buộc tạo file cấu hình. Nếu cần, sao chép [.env.example](.env.example) thành `.env` cạnh `compose.yaml` trước lần chạy đầu. File `.env` được Git bỏ qua.
+
+- Đặt `APP_PORT=8091` nếu cổng 8090 đã bận, sau đó chạy lại Compose và mở http://localhost:8091.
+- Đặt `WAREHOUSE_ADMIN_PASSWORD` để chọn mật khẩu cho các tài khoản mới. Đặt `WAREHOUSE_DEMO=false` để chỉ tạo `demo_admin` ngoài dữ liệu trong dump. Đổi cấu hình không đổi mật khẩu hay xóa tài khoản đã tạo.
+- Chọn `WAREHOUSE_DB_NAME`, `WAREHOUSE_DB_USER` và `WAREHOUSE_DB_PASSWORD` trước khi tạo volume. MySQL không tự cập nhật thông tin đăng nhập trên volume cũ.
+- Mặc định profile `dev` sinh khóa JWT mới mỗi lần khởi động ứng dụng. Đăng nhập lại sau khi khởi động, hoặc đặt `JWT_SECRET` bằng chuỗi Base64 mã hóa ít nhất 32 byte ngẫu nhiên để giữ khóa ổn định.
+
+Trong môi trường Cloud có **HTTP Preview riêng tư** đã cấu hình cổng 3000, có thể chạy lệnh sau trên Linux. Thay 3000 bằng cổng được cấp nếu khác. Chỉ dùng `0.0.0.0` khi môi trường đã giới hạn người truy cập và bạn đã đặt mật khẩu riêng.
+
+```sh
+APP_BIND_ADDRESS=0.0.0.0 APP_PORT=3000 docker compose up --build -d
 ```
 
-Nếu đã clone trước đó, cập nhật bằng `git switch main` và `git pull --ff-only origin main` khi các thay đổi cục bộ đã được lưu.
+### Dữ liệu và cách dừng
 
-### 3. Tạo và nhập database MySQL
+Compose tạo volume `cnpmproject_mysql_data` theo tên dự án mặc định. Với volume mới, MySQL nạp `backupdata.sql`, rồi chạy `warehouse/sql/upgrade-business-rules.sql`. Ứng dụng đợi MySQL truy vấn được các bảng và cột cần thiết. Các lần chạy tiếp theo dùng lại dữ liệu.
 
-Khởi động MySQL Server, kết nối bằng MySQL Workbench rồi chạy:
-
-```sql
-CREATE DATABASE IF NOT EXISTS warehouse_db
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE warehouse_db;
+```sh
+docker compose ps
+docker compose logs --tail=100 mysql app
+docker compose down
 ```
 
-Trong Workbench, chọn `warehouse_db` làm schema mặc định, mở và chạy lần lượt:
+`docker compose down` giữ dữ liệu. **Chỉ khi muốn xóa toàn bộ dữ liệu Compose của dự án và khởi tạo lại từ đầu**, hãy sao lưu trước rồi chạy `docker compose down -v`, sau đó `docker compose up --build`. Không nạp lại dump vào database đang dùng vì dump có lệnh xóa bảng.
 
-1. `backupdata.sql` ở thư mục gốc repo.
-2. `warehouse/sql/upgrade-business-rules.sql` trên cùng schema `warehouse_db`.
+Cấu hình Compose đã chuyển từ `warehouse/docker-compose.yml` sang `compose.yaml` ở gốc repo. Nếu từng chạy Compose cũ ở thư mục `warehouse/`, volume cũ có thể mang tên `warehouse_mysql_data`. Bản này không tự di chuyển hoặc xóa volume đó. Nếu cần dữ liệu cũ, hãy sao lưu và kiểm tra schema trước khi chuyển.
 
-Chỉ nhập dump vào database dùng để chạy thử: `backupdata.sql` có lệnh xóa và tạo lại các bảng mẫu. Script nâng cấp bổ sung quan hệ nhà cung cấp–SKU và tài khoản tài xế, cần chạy trước khi mở ứng dụng.
+### Xử lý sự cố và chạy thủ công
 
-### 4. Cấu hình và chạy ứng dụng
-
-Mở **PowerShell** tại thư mục gốc `CNPMproject`, chạy đoạn sau và thay mật khẩu MySQL bằng mật khẩu trên máy bạn:
-
-```powershell
-cd warehouse
-$env:DB_HOST = 'localhost'
-$env:DB_PORT = '3306'
-$env:DB_NAME = 'warehouse_db'
-$env:DB_USER = 'root'
-$env:DB_PASSWORD = '<mat-khau-MySQL-tren-may-ban>'
-
-# Tạo khóa JWT Base64 ngẫu nhiên cho phiên chạy cục bộ.
-$jwtBytes = New-Object byte[] 32
-$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($jwtBytes)
-$rng.Dispose()
-$env:JWT_SECRET = [Convert]::ToBase64String($jwtBytes)
-
-mvn spring-boot:run
-```
-
-Nếu MySQL dùng cổng hoặc tài khoản khác, sửa `DB_PORT` và `DB_USER` tương ứng. Nếu đã đặt `DB_URL` từ một dự án khác, xóa bằng `Remove-Item Env:DB_URL -ErrorAction SilentlyContinue` trước khi chạy vì biến này ưu tiên hơn `DB_HOST`/`DB_PORT`/`DB_NAME`.
-
-Maven tải thư viện trong lần chạy đầu nên cần Internet. Đợi log hiển thị `Started WarehouseApplication`, sau đó mở **[http://localhost:8090](http://localhost:8090)**. Giữ terminal mở; nhấn `Ctrl+C` để dừng. Giao diện được Spring Boot phục vụ cùng backend, không cần chạy npm hoặc mở HTML bằng Live Server.
-
-Lệnh trên dùng profile `dev` đã đặt trong `pom.xml`. Profile này tắt Flyway và đặt Hibernate `ddl-auto: none`, nên phải nhập database và script nâng cấp thủ công. Các lệnh `$env:...` chỉ áp dụng trong terminal hiện tại; mở terminal mới thì thiết lập lại.
-
-### 5. Đăng nhập
-
-Database mẫu có các tài khoản như `admin`, `ql_hoa`, `nv_tuan`, `kh_minhanh`, `tx_son` với vai trò khác nhau. Dùng mật khẩu mẫu do nhóm cung cấp; file SQL chỉ lưu mật khẩu đã băm BCrypt nên không thể đọc ra mật khẩu gốc từ đó.
-
-`WAREHOUSE_ADMIN_PASSWORD` chỉ tạo tài khoản `admin` nếu chưa tồn tại, không đổi mật khẩu của `admin` đã có trong dump. Sau khi đăng nhập quản trị, có thể tạo tài khoản mới tại màn hình Tài khoản.
-
-### 6. Kiểm thử và chạy file JAR
-
-Trong thư mục `warehouse`, chạy kiểm thử:
-
-```powershell
-mvn test
-```
-
-Để đóng gói và chạy JAR, giữ các biến môi trường ở bước 4 trong cùng terminal:
-
-```powershell
-mvn package
-java -jar target/warehouse-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
-```
-
-Cần chỉ định `dev` khi chạy JAR; profile mặc định của lệnh Maven `spring-boot:run` không tự áp dụng cho `java -jar`.
-
-### Lỗi thường gặp và lưu ý
-
-| Hiện tượng | Cách xử lý |
+| Hiện tượng | Cách kiểm tra |
 |---|---|
-| `mvn` hoặc `java` không được nhận diện | Kiểm tra `PATH`, `JAVA_HOME` và mở lại terminal. |
-| `Connection refused` / `Communications link failure` | Bật MySQL Server, kiểm tra host và cổng ở bước 4. |
-| `Access denied for user` | Kiểm tra tài khoản, mật khẩu và quyền truy cập database MySQL. |
-| Thiếu bảng `supplier_products` hoặc cột `driver_user_id` | Chạy `warehouse/sql/upgrade-business-rules.sql` trên database đã nhập. |
-| Cổng `8090` đang được dùng | Dừng ứng dụng cũ hoặc đặt `$env:SERVER_PORT = '8091'` trước khi chạy, rồi mở cổng mới. |
-| `401` / không đăng nhập được | Kiểm tra tài khoản đang hoạt động và mật khẩu mẫu; đăng nhập lại nếu vừa đổi khóa JWT. |
-| Một số API trả `501` | Database mẫu chưa hỗ trợ đầy đủ kiểm kê, cách ly và một số chức năng mở rộng; xem [giới hạn database](warehouse/README.md#giới-hạn-do-cấu-trúc-dump). |
+| Không tìm thấy `docker` hoặc không kết nối được daemon | Cài hoặc mở Docker Desktop, hoặc khởi động Docker Engine trên Linux. |
+| Không tìm thấy file Compose | Mở thư mục có `compose.yaml`, bỏ tùy chọn `-f warehouse/docker-compose.yml` cũ và kiểm tra `docker compose version`. |
+| MySQL báo `unhealthy` | Xem `docker compose logs mysql`, kiểm tra hai file SQL và cấu hình lúc tạo volume. |
+| Một số API trả 501 | Xem [giới hạn của schema mẫu](warehouse/README.md#giới-hạn-do-cấu-trúc-dump). |
 
-Sau khi clone, chạy theo các bước Maven ở trên. Thư mục build `target/` và dữ liệu cục bộ `.warehouse-local/` không được cung cấp qua Git.
+Nếu muốn chạy với MySQL có sẵn, xem [hướng dẫn Java và Maven](warehouse/README.md#chạy-với-database-hiện-có). Script PostgreSQL cũ đã được thay bằng các script Compose dùng MySQL, phù hợp với dữ liệu của dự án.
 
 **Quy ước Git:** nhánh `main` ổn định, phát triển trên nhánh `feature/<tên-chức-năng>`, tạo Pull Request để review trước khi merge.
 

@@ -6,23 +6,29 @@ Hướng dẫn cài đặt trên máy mới: xem [README ở thư mục gốc](.
 
 ## Chạy với database hiện có
 
-Nạp `backupdata.sql` vào MySQL, sau đó chạy `sql/upgrade-business-rules.sql` trên cùng database trước khi chạy phiên bản này. Script nâng cấp thêm quan hệ nhà cung cấp–SKU và tài khoản tài xế, đồng thời chuyển dữ liệu mẫu sang quan hệ mới. Có thể chạy lại script mà không xóa dữ liệu hiện có. Quản lý chỉnh danh sách nhà cung cấp tại màn hình sửa SKU. Sau đó mở PowerShell trong `warehouse/`:
+Nếu dùng Docker Compose, bỏ qua mục này. Chạy `docker compose up --build` tại thư mục gốc hoặc trong `warehouse/`. Xem [tài khoản dùng thử](../README.md#tài-khoản-dùng-thử).
+
+Khi chạy thủ công, cài JDK 17, Maven 3.8+ và MySQL 8. Tạo database trống `warehouse_db` với bộ ký tự `utf8mb4`. Chọn database đó trong MySQL Workbench, nạp `../backupdata.sql` rồi chạy `sql/upgrade-business-rules.sql`. Dump có lệnh xóa bảng nên chỉ nạp vào database trống. Nếu đã có database từ dump này thì chỉ chạy script nâng cấp.
+
+Script nâng cấp thêm quan hệ nhà cung cấp–SKU và tài khoản tài xế, đồng thời chuyển dữ liệu mẫu sang quan hệ mới. Có thể chạy lại script mà không xóa dữ liệu hiện có. Quản lý chỉnh danh sách nhà cung cấp tại màn hình sửa SKU. Sau đó mở PowerShell trong `warehouse/`:
 
 ```powershell
+Remove-Item Env:DB_URL -ErrorAction SilentlyContinue
 $env:DB_HOST = 'localhost'
 $env:DB_PORT = '3306'
 $env:DB_NAME = 'warehouse_db'
 $env:DB_USER = 'root'
 $env:DB_PASSWORD = '<mật khẩu MySQL>'
-$jwtBytes = New-Object byte[] 32
-$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($jwtBytes)
-$rng.Dispose()
-$env:JWT_SECRET = [Convert]::ToBase64String($jwtBytes)
+# Tùy chọn cho database chạy thử, chỉ tạo tài khoản còn thiếu.
+$env:WAREHOUSE_ADMIN_USERNAME = 'demo_admin'
+$env:WAREHOUSE_ADMIN_PASSWORD = '<thay-bang-mat-khau-rieng>'
+$env:WAREHOUSE_DEMO = 'true'
 mvn spring-boot:run
 ```
 
 `spring-boot:run` dùng profile `dev`. Profile này tắt Flyway và tắt việc tạo/kiểm tra schema của Hibernate (`ddl-auto: none`), nên ứng dụng không tạo thêm bảng/cột hoặc bảng metadata khi khởi động. Địa chỉ mặc định là [http://localhost:8090](http://localhost:8090).
+
+Chạy `mvn test` để kiểm thử đơn vị. Các kiểm thử trong `WarehouseWorkflowTest` chỉ bật khi đặt `WAREHOUSE_MYSQL_TEST=true` và yêu cầu database kiểm thử riêng. Để chạy file JAR với các biến môi trường trên, dùng `mvn package` rồi `java -jar target/warehouse-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev`.
 
 ## Use case đã được nối với database
 

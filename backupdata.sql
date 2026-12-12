@@ -491,7 +491,7 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50013 SQL SECURITY INVOKER */
 /*!50001 VIEW `v_inventory_available` AS select `i`.`inventory_id` AS `inventory_id`,`p`.`sku_code` AS `sku_code`,`p`.`name` AS `product_name`,`b`.`batch_no` AS `batch_no`,`b`.`expiry_date` AS `expiry_date`,`b`.`status` AS `batch_status`,`l`.`code` AS `location_code`,`i`.`qty_on_hand` AS `qty_on_hand`,`i`.`qty_reserved` AS `qty_reserved`,(`i`.`qty_on_hand` - `i`.`qty_reserved`) AS `qty_available`,(case when ((`b`.`status` = 'OK') and ((`b`.`expiry_date` is null) or (`b`.`expiry_date` >= curdate()))) then (`i`.`qty_on_hand` - `i`.`qty_reserved`) else 0 end) AS `qty_sellable` from (((`inventory` `i` join `batches` `b` on((`b`.`batch_id` = `i`.`batch_id`))) join `products` `p` on((`p`.`product_id` = `b`.`product_id`))) join `locations` `l` on((`l`.`location_id` = `i`.`location_id`))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;

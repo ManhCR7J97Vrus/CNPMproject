@@ -22,6 +22,8 @@ public class AccountBootstrap implements ApplicationRunner {
     private final Clock clock;
     private final StockWriteLock lock;
 
+    @Value("${WAREHOUSE_ADMIN_USERNAME:admin}")
+    private String adminUsername;
     @Value("${WAREHOUSE_ADMIN_PASSWORD:}")
     private String password;
     @Value("${warehouse.demo:false}")
@@ -37,7 +39,7 @@ public class AccountBootstrap implements ApplicationRunner {
             throw new IllegalArgumentException("WAREHOUSE_ADMIN_PASSWORD cần tối thiểu 8 ký tự, tối đa 72 byte");
         }
         lock.acquire();
-        create("admin", "Quản trị hệ thống", Role.ADMIN);
+        create(adminUsername, "Quản trị hệ thống", Role.ADMIN);
         if (demo) {
             create("manager", "Quản lý kho", Role.MANAGER);
             create("staff", "Nhân viên kho", Role.STAFF);
