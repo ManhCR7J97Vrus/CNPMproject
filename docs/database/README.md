@@ -1,8 +1,6 @@
 # Tài liệu tồn kho và kiểm kê của Nhóm 19
 
-Nguyễn Xuân Thành phụ trách thiết kế dữ liệu, giao diện kiểm kê và đối soát US06, US21–24. Nhánh `feat/stocktake-db-ui` bàn giao tài liệu Markdown và ảnh. Cơ sở dữ liệu đang dùng của dự án có 13 bảng cùng view `v_inventory_available`. Hai bảng kiểm kê trong sơ đồ là thiết kế đề xuất cho US19–US20.
-
-[Đặc tả kiểm kê](stocktake-api.md) dành cho Kiều Tiến Mạnh triển khai backend. [Biên bản thử nghiệm](verification.md) ghi kết quả trên bản phát triển cục bộ và phân biệt phần dùng API mô phỏng.
+Phụ trách thiết kế dữ liệu, giao diện kiểm kê và đối soát US06, US21–24. Nhánh `feat/stocktake-db-ui` bàn giao tài liệu Markdown và ảnh. Cơ sở dữ liệu đang dùng của dự án có 13 bảng cùng view `v_inventory_available`. Hai bảng kiểm kê trong sơ đồ là thiết kế đề xuất cho US19–US20.
 
 ## Sơ đồ dữ liệu
 
