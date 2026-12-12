@@ -109,11 +109,6 @@ class WarehouseWorkflowTest {
     @Test
     void catalogValidationAndInactiveSupplierPreserveExistingDocument() throws Exception {
         Fixture f = fixture(true);
-        String profilePath = "/products/storage-profiles/" + f.sku();
-        put(profilePath, manager, Map.of("temperatureMin", 2, "temperatureMax", 8, "humidityMin", 40, "humidityMax", 70,
-                "avoidLight", true, "fireProtection", true, "incompatibleGroups", List.of("X")), 200);
-        put(profilePath, manager, Map.of("temperatureMin", 8, "temperatureMax", 2), 400);
-        assertThat(find(get("/products/storage-profiles", manager), "code", f.sku()).path("temperatureMin").asInt()).isEqualTo(2);
         write("/products", manager, Map.of("skuCode", f.sku(), "name", "Duplicate", "category", "Food",
                 "unit", "box", "active", true, "minStock", 0), 409);
 
@@ -310,48 +305,6 @@ class WarehouseWorkflowTest {
     }
 
     @Test
-    void stocktakeAndQuarantineUseLedgerAndDetectStaleSnapshot() throws Exception {
-        Fixture f = fixture(false);
-        receiveAndPost(f, f.a(), "A", 20, null);
-        receiveAndPost(f, f.b(), "B", 6, null);
-        JsonNode count = write("/stocktakes", manager, Map.of("locationIds", List.of(f.a(), f.b()), "counterId", staffId), 200);
-        String path = "/stocktakes/" + count.path("id").asLong();
-        JsonNode a = count.path("items").get(0);
-        JsonNode b = count.path("items").get(1);
-        write(path + "/count", staff, Map.of("items", List.of(Map.of("itemId", a.path("id").asLong(), "countedQty", 18))), 400);
-        write(path + "/count", staff, Map.of("items", List.of(Map.of("itemId", a.path("id").asLong(), "countedQty", 18),
-                Map.of("itemId", b.path("id").asLong(), "countedQty", 7)), "reason", "Cycle count"), 200);
-        write(path + "/approve", manager, null, 200);
-        write(path + "/approve", manager, null, 200);
-        assertThat(stock(f, f.a()).path("qtyOnHand").asInt()).isEqualTo(18);
-        assertThat(stock(f, f.b()).path("qtyOnHand").asInt()).isEqualTo(7);
-        JsonNode adjustments = get("/movements?referenceNo=" + count.path("referenceNo").asText(), manager);
-        assertThat(adjustments.size()).isEqualTo(2);
-
-        long batch = stock(f, f.a()).path("batchId").asLong();
-        JsonNode stale = write("/stocktakes", manager, Map.of("locationId", f.a(), "batchId", batch), 200);
-        String stalePath = "/stocktakes/" + stale.path("id").asLong();
-        write(stalePath + "/count", manager, Map.of("countedQty", 0), 200);
-        transfer(batch, f.a(), f.b(), 1);
-        transfer(batch, f.b(), f.a(), 1);
-        write(stalePath + "/approve", manager, null, 409);
-        write(stalePath + "/recount", manager, Map.of("reason", "Ledger moved"), 200);
-        assertThat(write(stalePath + "/refresh", manager, null, 200).path("status").asText()).isEqualTo("DRAFT");
-
-        JsonNode damage = write("/stocktakes/quarantine", staff, Map.of("batchId", batch, "fromLocationId", f.a(),
-                "quantity", 2, "reason", "Damaged package"), 200);
-        String quarantine = "/stocktakes/quarantine/" + damage.path("id").asLong();
-        write(quarantine + "/approve", manager, Map.of("toLocationId", f.q()), 200);
-        assertThat(stock(f, f.a()).path("qtyOnHand").asInt()).isEqualTo(18);
-        write(quarantine + "/post", staff, null, 200);
-        write(quarantine + "/post", staff, null, 200);
-        assertThat(stock(f, f.a()).path("qtyOnHand").asInt()).isEqualTo(16);
-        assertThat(stock(f, f.q()).path("qtyAvailable").asInt()).isZero();
-        assertThat(get("/inventory/summary?sku=" + f.sku(), staff).path("qtyOnHand").asInt()).isEqualTo(25);
-        assertThat(get("/movements?referenceNo=" + damage.path("referenceNo").asText(), manager).size()).isEqualTo(1);
-    }
-
-    @Test
     void reportsIncludeWholeBusinessDayAndNetSameWarehouseTransferToZero() throws Exception {
         Fixture f = fixture(false);
         clock.set(DAY.minusDays(1).atTime(23, 59, 59));
@@ -360,19 +313,14 @@ class WarehouseWorkflowTest {
         receiveAndPost(f, f.a(), "A", 2, null);
         long batch = stock(f, f.a()).path("batchId").asLong();
         transfer(batch, f.a(), f.b(), 4);
-        clock.set(DAY.atTime(23, 59, 59));
-        var snapshot = write("/stocktakes", manager, Map.of("locationId", f.a(), "batchId", batch), 200);
-        String path = "/stocktakes/" + snapshot.path("id").asLong();
-        write(path + "/count", manager, Map.of("countedQty", 15, "reason", "Cycle count"), 200);
-        write(path + "/approve", manager, null, 200);
         clock.set(DAY.plusDays(1).atStartOfDay());
         receiveAndPost(f, f.a(), "A", 5, null);
         String query = "/reports/stock-summary?from=" + DAY + "&to=" + DAY + "&warehouseName=" + f.sku();
         JsonNode report = get(query, manager).get(0);
         assertThat(report.path("openingQty").asInt()).isEqualTo(20);
         assertThat(report.path("inboundQty").asInt()).isEqualTo(2);
-        assertThat(report.path("netAdjustment").asInt()).isEqualTo(-3);
-        assertThat(report.path("closingQty").asInt()).isEqualTo(19);
+        assertThat(report.path("netAdjustment").asInt()).isEqualTo(0);
+        assertThat(report.path("closingQty").asInt()).isEqualTo(22);
         call(HttpMethod.GET, query, staff, null, 403);
         call(HttpMethod.GET, "/batches/" + batch + "/trace", staff, null, 403);
     }
@@ -387,18 +335,6 @@ class WarehouseWorkflowTest {
         assertThat(names(available, "id")).contains(Long.toString(id));
         assertThat(names(get(OUT + "?from=" + DAY + "&to=" + DAY + "&status=REQUESTED", customer2), "id"))
                 .doesNotContain(Long.toString(id));
-
-        write("/support", customer, Map.of("outboundOrderId", id, "type", "MISSING_ITEMS", "content", "  "), 400);
-        var ticket = write("/support", customer, Map.of("outboundOrderId", id, "type", "MISSING_ITEMS",
-                "content", "Expected two packages"), 200);
-        String path = "/support/" + ticket.path("id").asLong();
-        call(HttpMethod.GET, path, customer2, null, 404);
-        write(path + "/review", manager, Map.of("status", "IN_PROGRESS"), 200);
-        write(path + "/review", manager, Map.of("status", "RESOLVED", "response", " "), 400);
-        write(path + "/review", manager, Map.of("status", "RESOLVED", "response", "Checked the delivery notes"), 200);
-        JsonNode history = get(path, customer);
-        assertThat(history.path("response").asText()).isEqualTo("Checked the delivery notes");
-        assertThat(names(history.path("history"), "status")).containsExactly("NEW", "IN_PROGRESS", "RESOLVED");
     }
 
 
@@ -427,36 +363,10 @@ class WarehouseWorkflowTest {
     }
 
     @Test
-    void pendingQueueOrdersDeadlineThenRankThenCode() throws Exception {
-        Fixture f = fixture(false);
-        put("/products/priorities", manager, Map.of("ranks", Map.of("URGENT", 1, "EXPRESS", 2, "NORMAL", 3)), 200);
-        JsonNode normal = orderAt(f, "NORMAL", NOW.plusDays(1), 200);
-        JsonNode urgentA = orderAt(f, "URGENT", NOW.plusDays(1), 200);
-        JsonNode urgentB = orderAt(f, "URGENT", NOW.plusDays(1), 200);
-        JsonNode early = orderAt(f, "NORMAL", NOW.plusHours(1), 200);
-        JsonNode noDeadline = orderAt(f, "URGENT", null, 200);
-        orderAt(f, "URGENT", NOW.minusMinutes(1), 400);
-        var ids = List.of(normal, urgentA, urgentB, early, noDeadline).stream().map(row -> row.path("orderNo").asText()).toList();
-        var actual = names(get(OUT + "?status=REQUESTED", staff), "orderNo").stream().filter(ids::contains).toList();
-        var ties = List.of(urgentA.path("orderNo").asText(), urgentB.path("orderNo").asText()).stream().sorted().toList();
-        assertThat(actual).containsExactly(early.path("orderNo").asText(), ties.get(0), ties.get(1),
-                normal.path("orderNo").asText(), noDeadline.path("orderNo").asText());
-    }
-
-    @Test
-    void pickedCancellationAndQuarantineCannotConsumeReservedStock() throws Exception {
+    void pickedCancellationCannotConsumeReservedStock() throws Exception {
         Fixture f = fixture(false);
         receiveAndPost(f, f.a(), "A", 10, null);
         long orderId = preparedOrder(f, 8);
-        long batch = stock(f, f.a()).path("batchId").asLong();
-        var count = write("/stocktakes", manager, Map.of("locationId", f.a(), "batchId", batch), 200);
-        String countPath = "/stocktakes/" + count.path("id").asLong();
-        write(countPath + "/count", manager, Map.of("countedQty", 7), 200);
-        write(countPath + "/approve", manager, null, 409);
-        var request = write("/stocktakes/quarantine", staff, Map.of("batchId", batch, "fromLocationId", f.a(),
-                "quantity", 3, "reason", "Three damaged"), 200);
-        write("/stocktakes/quarantine/" + request.path("id").asLong() + "/approve", manager,
-                Map.of("toLocationId", f.q()), 409);
 
         String path = OUT + "/" + orderId + "/cancel";
         assertThat(write(path, manager, Map.of("reason", "Cancelled"), 200).path("status").asText())
@@ -465,55 +375,6 @@ class WarehouseWorkflowTest {
         write(path, manager, Map.of("reason", "Returned to floor", "returnedToStorage", true), 200);
         assertThat(stock(f, f.a()).path("qtyReserved").asInt()).isZero();
         assertThat(stock(f, f.a()).path("qtyOnHand").asInt()).isEqualTo(10);
-        assertThat(stock(f, f.q())).isNull();
-    }
-
-
-    @Test
-    void placementChecksOtherBinsInZoneAndOrdersKeepTheirStorageRequirement() throws Exception {
-        Fixture incoming = fixture(false);
-        Fixture incompatible = fixture(false);
-        String profile = incoming.sku();
-        put("/products/storage-profiles/" + profile, manager,
-                Map.of("temperatureMin", 2, "temperatureMax", 8, "avoidLight", true, "incompatibleGroups", List.of("X")), 200);
-        put("/products/" + incoming.product(), manager, productData(incoming.sku(), profile, null), 200);
-        put("/products/" + incompatible.product(), manager, productData(incompatible.sku(), profile, "X"), 200);
-
-        long b = storageLocation(incoming.sku(), "B", "B-01", profile, false);
-        storageLocation(incoming.sku(), "B", "B-02", profile, true);
-        storageLocation(incoming.sku(), "C", "C-01", profile, false);
-        long neighbor = storageLocation(incoming.sku(), "C", "C-02", profile, false);
-        receiveAndPost(incompatible, neighbor, "X", 4, null);
-        var suggestions = get("/locations/suggestions?productId=" + incoming.product(), staff);
-        assertThat(names(suggestions, "id")).containsExactly(Long.toString(b));
-
-        receiveAndPost(incoming, b, "MATCH", 5, null);
-        long order = newOrder(incoming, 2);
-        put("/products/" + incoming.product(), manager, productData(incoming.sku(), incoming.profile(), null), 200);
-        receiveAndPost(incoming, incoming.a(), "A-DIFFERENT-PROFILE", 5, null);
-        JsonNode orderDetail = get(OUT + "/" + order, customer);
-        assertThat(orderDetail.path("items").get(0).path("storageCondition").asText()).isEqualTo(profile);
-        assertThat(names(get(OUT + "/" + order + "/suggestions", staff).path("allocations"), "batchNo")).containsExactly("MATCH");
-    }
-
-    private long storageLocation(String warehouse, String zone, String code, String profile, boolean locked) throws Exception {
-        var body = new java.util.HashMap<>(locationData(warehouse, code, false, locked, profile));
-        body.put("zoneName", zone);
-        return write("/locations", manager, body, 200).path("id").asLong();
-    }
-
-    private static Map<String, Object> productData(String sku, String profile, String group) {
-        var product = new java.util.HashMap<String, Object>(Map.of("skuCode", sku, "name", sku, "category", "Samples",
-                "unit", "box", "minStock", 0, "active", true, "storageCondition", profile));
-        if (group != null) product.put("isolationGroup", group);
-        return product;
-    }
-
-    private JsonNode orderAt(Fixture f, String priority, LocalDateTime deadline, int status) throws Exception {
-        Map<String, Object> body = new java.util.HashMap<>(Map.of("shippingAddress", "Delivery point",
-                "priority", priority, "items", List.of(Map.of("productId", f.product(), "qtyRequested", 1))));
-        if (deadline != null) body.put("deliveryDeadline", deadline);
-        return write(OUT, customer, body, status);
     }
 
     private record Fixture(String sku, String profile, long product, long a, long b, long q) {}

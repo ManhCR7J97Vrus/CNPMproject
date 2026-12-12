@@ -50,12 +50,10 @@ public final class ServiceFixtures {
         public final OutboundOrderRepository outboundOrders = mock(OutboundOrderRepository.class);
         public final OutboundItemRepository outboundItems = mock(OutboundItemRepository.class);
         public final ShipmentRepository shipments = mock(ShipmentRepository.class);
-        public final StorageProfileRepository storageProfiles = mock(StorageProfileRepository.class);
-        public final ServiceLevelRepository serviceLevels = mock(ServiceLevelRepository.class);
 
         public Repos() {
             List.of(users, products, suppliers, locations, batches, inventory, inboundOrders, inboundItems,
-                    outboundOrders, outboundItems, shipments, storageProfiles, serviceLevels)
+                    outboundOrders, outboundItems, shipments)
                     .forEach(Repos::echoSaves);
         }
 
@@ -107,7 +105,7 @@ public final class ServiceFixtures {
     }
 
     public static ProductServiceImpl productService(Repos r) {
-        return new ProductServiceImpl(r.products, r.suppliers, r.storageProfiles, r.serviceLevels, lock(), storage(r));
+        return new ProductServiceImpl(r.products, r.suppliers, lock(), storage(r));
     }
 
     public static LocationServiceImpl locationService(Repos r) {

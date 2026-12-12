@@ -26,11 +26,11 @@ CREATE TABLE `batches` (
   `batch_id` int unsigned NOT NULL AUTO_INCREMENT,
   `product_id` int unsigned NOT NULL,
   `supplier_id` int unsigned DEFAULT NULL,
-  `batch_no` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `batch_no` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `mfg_date` date DEFAULT NULL,
   `expiry_date` date DEFAULT NULL,
   `received_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `status` enum('OK','DAMAGED','QUARANTINE','EXPIRED') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OK',
+  `status` enum('OK','DAMAGED','QUARANTINE','EXPIRED') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OK',
   PRIMARY KEY (`batch_id`),
   UNIQUE KEY `uq_batches_batch_no` (`batch_no`),
   KEY `idx_batches_product_expiry` (`product_id`,`expiry_date`),
@@ -68,11 +68,11 @@ CREATE TABLE `inbound_items` (
   `qty_ordered` int unsigned NOT NULL,
   `qty_received` int unsigned NOT NULL DEFAULT '0',
   `unit_cost` decimal(15,2) DEFAULT NULL,
-  `batch_no` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `batch_no` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `mfg_date` date DEFAULT NULL,
   `expiry_date` date DEFAULT NULL,
-  `condition` enum('GOOD','DAMAGED','SUSPECT') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'GOOD',
-  `note` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `condition` enum('GOOD','DAMAGED','SUSPECT') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'GOOD',
+  `note` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`inbound_item_id`),
   KEY `idx_inbound_items_order` (`inbound_order_id`),
   KEY `fk_inbitem_product` (`product_id`),
@@ -105,8 +105,8 @@ DROP TABLE IF EXISTS `inbound_orders`;
 CREATE TABLE `inbound_orders` (
   `inbound_order_id` int unsigned NOT NULL AUTO_INCREMENT,
   `supplier_id` int unsigned NOT NULL,
-  `order_no` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('DRAFT','RECEIVED','CONFIRMED') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+  `order_no` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` enum('DRAFT','RECEIVED','CONFIRMED') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
   `expected_at` datetime DEFAULT NULL,
   `created_by` int unsigned NOT NULL,
   `confirmed_by` int unsigned DEFAULT NULL,
@@ -178,10 +178,10 @@ CREATE TABLE `inventory_movements` (
   `batch_id` int unsigned NOT NULL,
   `from_location_id` int unsigned DEFAULT NULL,
   `to_location_id` int unsigned DEFAULT NULL,
-  `movement_type` enum('IN','OUT','ADJUST','TRANSFER','RESERVE','RELEASE') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `reference_no` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `movement_type` enum('IN','OUT','ADJUST','TRANSFER','RESERVE','RELEASE') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `reference_no` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `change_qty` int NOT NULL,
-  `reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `approved_by` int unsigned DEFAULT NULL,
   `created_by` int unsigned NOT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -222,10 +222,10 @@ DROP TABLE IF EXISTS `locations`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `locations` (
   `location_id` int unsigned NOT NULL AUTO_INCREMENT,
-  `code` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `warehouse_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `zone_name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `storage_condition` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AMBIENT',
+  `code` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `warehouse_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `zone_name` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `storage_condition` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AMBIENT',
   `is_locked` tinyint(1) NOT NULL DEFAULT '0',
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`location_id`),
@@ -290,12 +290,12 @@ DROP TABLE IF EXISTS `outbound_orders`;
 CREATE TABLE `outbound_orders` (
   `outbound_order_id` int unsigned NOT NULL AUTO_INCREMENT,
   `customer_user_id` int unsigned NOT NULL,
-  `order_no` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `priority` enum('STANDARD','EXPRESS') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'STANDARD',
+  `order_no` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `priority` enum('STANDARD','EXPRESS') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'STANDARD',
   `delivery_deadline` datetime DEFAULT NULL,
-  `status` enum('NEW','APPROVED','PICKING','PACKED','HANDED_OVER','CANCELLED') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NEW',
-  `shipping_address` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `cancel_reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` enum('NEW','APPROVED','PICKING','PACKED','HANDED_OVER','CANCELLED') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NEW',
+  `shipping_address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cancel_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `approved_by` int unsigned DEFAULT NULL,
   `created_by` int unsigned NOT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -331,12 +331,12 @@ DROP TABLE IF EXISTS `products`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `products` (
   `product_id` int unsigned NOT NULL AUTO_INCREMENT,
-  `sku_code` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `category` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `unit` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sku_code` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `category` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `unit` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `has_expiry` tinyint(1) NOT NULL DEFAULT '1',
-  `storage_condition` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AMBIENT',
+  `storage_condition` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AMBIENT',
   `min_stock` int unsigned NOT NULL DEFAULT '0',
   `expiry_alert_days` int unsigned NOT NULL DEFAULT '30',
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
@@ -366,19 +366,22 @@ DROP TABLE IF EXISTS `shipments`;
 CREATE TABLE `shipments` (
   `shipment_id` int unsigned NOT NULL AUTO_INCREMENT,
   `outbound_order_id` int unsigned NOT NULL,
-  `carrier_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `driver_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `driver_phone` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `tracking_no` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `receiver_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `carrier_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `driver_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `driver_phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tracking_no` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `receiver_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `handed_by` int unsigned DEFAULT NULL,
-  `status` enum('ASSIGNED','HANDED_OVER','LATE','REFUSED') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ASSIGNED',
+  `status` enum('ASSIGNED','HANDED_OVER','LATE','REFUSED') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ASSIGNED',
   `dispatched_at` datetime DEFAULT NULL,
   `delivered_at` datetime DEFAULT NULL,
+  `driver_user_id` int unsigned DEFAULT NULL,
   PRIMARY KEY (`shipment_id`),
   UNIQUE KEY `uq_shipments_tracking` (`tracking_no`),
   KEY `idx_shipments_order` (`outbound_order_id`),
   KEY `fk_shipments_handed` (`handed_by`),
+  KEY `fk_shipments_driver` (`driver_user_id`),
+  CONSTRAINT `fk_shipments_driver` FOREIGN KEY (`driver_user_id`) REFERENCES `users` (`user_id`),
   CONSTRAINT `fk_shipments_handed` FOREIGN KEY (`handed_by`) REFERENCES `users` (`user_id`),
   CONSTRAINT `fk_shipments_order` FOREIGN KEY (`outbound_order_id`) REFERENCES `outbound_orders` (`outbound_order_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -390,8 +393,35 @@ CREATE TABLE `shipments` (
 
 LOCK TABLES `shipments` WRITE;
 /*!40000 ALTER TABLE `shipments` DISABLE KEYS */;
-INSERT INTO `shipments` VALUES (1,1,'Vận tải Phương Nam','Nguyễn Hữu Sơn','0923000012','VT260001','Nguyễn Thị Mai',4,'HANDED_OVER','2026-10-08 15:00:00','2026-10-09 10:00:00'),(2,2,'Vận tải Phương Nam','Trịnh Quốc Bình','0923000013','VT260002','Cửa hàng Bảo Lâm - anh Hùng',5,'HANDED_OVER','2026-10-15 10:00:00','2026-10-15 18:00:00'),(3,3,'Vận tải Đại Việt','Nguyễn Hữu Sơn','0923000012','VT260003','Nhà hàng Thành Đạt - chị Lan',4,'HANDED_OVER','2026-11-06 14:00:00','2026-11-07 11:00:00'),(4,5,'Vận tải Đại Việt','Nguyễn Hữu Sơn','0923000012','VT260004',NULL,NULL,'LATE',NULL,NULL),(5,5,'Vận tải Đại Việt','Trịnh Quốc Bình','0923000013','VT260005',NULL,NULL,'ASSIGNED',NULL,NULL),(6,6,'Vận tải Phương Nam','Trịnh Quốc Bình','0923000013','VT260006',NULL,NULL,'REFUSED',NULL,NULL),(7,6,'Vận tải Phương Nam','Nguyễn Hữu Sơn','0923000012','VT260007',NULL,NULL,'ASSIGNED',NULL,NULL),(8,7,'Vận tải Đại Việt','Nguyễn Hữu Sơn','0923000012','VT260008',NULL,NULL,'ASSIGNED',NULL,NULL),(9,8,'Vận tải Phương Nam','Trịnh Quốc Bình','0923000013','VT260009',NULL,NULL,'ASSIGNED',NULL,NULL),(10,9,'Vận tải Đại Việt','Trịnh Quốc Bình','0923000013','VT260010',NULL,NULL,'ASSIGNED',NULL,NULL);
+INSERT INTO `shipments` VALUES (1,1,'Vận tải Phương Nam','Nguyễn Hữu Sơn','0923000012','VT260001','Nguyễn Thị Mai',4,'HANDED_OVER','2026-10-08 15:00:00','2026-10-09 10:00:00',12),(2,2,'Vận tải Phương Nam','Trịnh Quốc Bình','0923000013','VT260002','Cửa hàng Bảo Lâm - anh Hùng',5,'HANDED_OVER','2026-10-15 10:00:00','2026-10-15 18:00:00',13),(3,3,'Vận tải Đại Việt','Nguyễn Hữu Sơn','0923000012','VT260003','Nhà hàng Thành Đạt - chị Lan',4,'HANDED_OVER','2026-11-06 14:00:00','2026-11-07 11:00:00',12),(4,5,'Vận tải Đại Việt','Nguyễn Hữu Sơn','0923000012','VT260004',NULL,NULL,'LATE',NULL,NULL,12),(5,5,'Vận tải Đại Việt','Trịnh Quốc Bình','0923000013','VT260005',NULL,NULL,'ASSIGNED',NULL,NULL,13),(6,6,'Vận tải Phương Nam','Trịnh Quốc Bình','0923000013','VT260006',NULL,NULL,'REFUSED',NULL,NULL,13),(7,6,'Vận tải Phương Nam','Nguyễn Hữu Sơn','0923000012','VT260007',NULL,NULL,'ASSIGNED',NULL,NULL,12),(8,7,'Vận tải Đại Việt','Nguyễn Hữu Sơn','0923000012','VT260008',NULL,NULL,'ASSIGNED',NULL,NULL,12),(9,8,'Vận tải Phương Nam','Trịnh Quốc Bình','0923000013','VT260009',NULL,NULL,'ASSIGNED',NULL,NULL,13),(10,9,'Vận tải Đại Việt','Trịnh Quốc Bình','0923000013','VT260010',NULL,NULL,'ASSIGNED',NULL,NULL,13);
 /*!40000 ALTER TABLE `shipments` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `supplier_products`
+--
+
+DROP TABLE IF EXISTS `supplier_products`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `supplier_products` (
+  `supplier_id` int unsigned NOT NULL,
+  `product_id` int unsigned NOT NULL,
+  PRIMARY KEY (`product_id`,`supplier_id`),
+  KEY `fk_supplier_products_supplier` (`supplier_id`),
+  CONSTRAINT `fk_supplier_products_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`),
+  CONSTRAINT `fk_supplier_products_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`supplier_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `supplier_products`
+--
+
+LOCK TABLES `supplier_products` WRITE;
+/*!40000 ALTER TABLE `supplier_products` DISABLE KEYS */;
+INSERT INTO `supplier_products` VALUES (1,1),(1,2),(2,3),(2,4),(2,14),(3,7),(4,5),(4,6),(4,15),(5,8),(6,9),(7,10),(8,11),(9,12),(10,13);
+/*!40000 ALTER TABLE `supplier_products` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -403,10 +433,10 @@ DROP TABLE IF EXISTS `suppliers`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `suppliers` (
   `supplier_id` int unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `phone` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `license_no` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `license_no` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`supplier_id`),
   UNIQUE KEY `uq_suppliers_license` (`license_no`)
@@ -432,13 +462,13 @@ DROP TABLE IF EXISTS `users`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `users` (
   `user_id` int unsigned NOT NULL AUTO_INCREMENT,
-  `username` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `full_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `role` enum('ADMIN','MANAGER','STAFF','CUSTOMER','DRIVER') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `full_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `role` enum('ADMIN','MANAGER','STAFF','CUSTOMER','DRIVER') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`user_id`),
@@ -491,7 +521,7 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 SQL SECURITY INVOKER */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
 /*!50001 VIEW `v_inventory_available` AS select `i`.`inventory_id` AS `inventory_id`,`p`.`sku_code` AS `sku_code`,`p`.`name` AS `product_name`,`b`.`batch_no` AS `batch_no`,`b`.`expiry_date` AS `expiry_date`,`b`.`status` AS `batch_status`,`l`.`code` AS `location_code`,`i`.`qty_on_hand` AS `qty_on_hand`,`i`.`qty_reserved` AS `qty_reserved`,(`i`.`qty_on_hand` - `i`.`qty_reserved`) AS `qty_available`,(case when ((`b`.`status` = 'OK') and ((`b`.`expiry_date` is null) or (`b`.`expiry_date` >= curdate()))) then (`i`.`qty_on_hand` - `i`.`qty_reserved`) else 0 end) AS `qty_sellable` from (((`inventory` `i` join `batches` `b` on((`b`.`batch_id` = `i`.`batch_id`))) join `products` `p` on((`p`.`product_id` = `b`.`product_id`))) join `locations` `l` on((`l`.`location_id` = `i`.`location_id`))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -506,4 +536,4 @@ SET character_set_client = @saved_cs_client;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-14 23:04:19
+-- Dump completed on 2026-12-12 21:43:16

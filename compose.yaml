@@ -11,9 +11,7 @@ services:
       MYSQL_ROOT_HOST: localhost
     volumes:
       - mysql_data:/var/lib/mysql
-      # MySQL imports these in filename order on a new volume only.
       - ./backupdata.sql:/docker-entrypoint-initdb.d/01-backupdata.sql:ro
-      - ./warehouse/sql/upgrade-business-rules.sql:/docker-entrypoint-initdb.d/02-upgrade-business-rules.sql:ro
     healthcheck:
       test:
         - CMD-SHELL
@@ -33,12 +31,12 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8090"
       DB_HOST: mysql
-      DB_PORT: 3306
+      DB_PORT: "3306"
       DB_NAME: ${WAREHOUSE_DB_NAME:-warehouse_db}
       DB_USER: ${WAREHOUSE_DB_USER:-warehouse}
       DB_PASSWORD: ${WAREHOUSE_DB_PASSWORD:-warehouse-local}
-      JWT_SECRET:
       JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
       WAREHOUSE_ADMIN_USERNAME: demo_admin
       WAREHOUSE_ADMIN_PASSWORD: ${WAREHOUSE_ADMIN_PASSWORD:-KhoDemo2026}

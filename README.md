@@ -58,7 +58,7 @@ Client (HTML/CSS/JS)
 
 ## 🗄 Cơ sở dữ liệu
 
-Sau khi nâng cấp, hệ thống dùng 13 bảng chính.
+Hệ thống dùng 13 bảng chính.
 
 `users` · `suppliers` · `supplier_products` · `products` · `locations` · `batches` · `inventory` · `inbound_orders` · `inbound_items` · `outbound_orders` · `outbound_items` · `shipments` · `inventory_movements`
 
@@ -69,12 +69,10 @@ CNPMproject/
 ├── backupdata.sql                 # Database MySQL mẫu
 ├── compose.yaml                   # Chạy Compose từ thư mục gốc
 ├── .env.example                   # Cấu hình tùy chọn
-├── run.ps1, run.sh                # Script gọi Docker Compose
 ├── README.md
 └── warehouse/
     ├── Dockerfile
     ├── pom.xml                    # Maven, Java 17
-    ├── sql/upgrade-business-rules.sql
     └── src/
         ├── main/java/com/warehouse/
         ├── main/resources/
@@ -95,8 +93,6 @@ Nếu đã có mã nguồn, mở terminal ở thư mục chứa `compose.yaml`. 
 ```sh
 docker compose up --build
 ```
-
-Cũng có thể chạy `.\run.ps1` trong PowerShell hoặc `sh run.sh` trên Linux/macOS. Các script tự chuyển về thư mục gốc và nhận tùy chọn như `-d` để chạy nền. Nếu PowerShell chặn script, dùng trực tiếp lệnh Docker ở trên.
 
 Đợi Spring Boot khởi động xong, rồi mở **[http://localhost:8090](http://localhost:8090)**. Kiểm tra [trạng thái API](http://localhost:8090/api/v1/health) nếu trang chưa mở được. MySQL chỉ phục vụ các container trong mạng Compose nên bạn có thể giữ MySQL riêng đang chạy trên máy.
 
@@ -131,7 +127,7 @@ APP_BIND_ADDRESS=0.0.0.0 APP_PORT=3000 docker compose up --build -d
 
 ### Dữ liệu và cách dừng
 
-Compose tạo volume `cnpmproject_mysql_data` theo tên dự án mặc định. Với volume mới, MySQL nạp `backupdata.sql`, rồi chạy `warehouse/sql/upgrade-business-rules.sql`. Ứng dụng đợi MySQL truy vấn được các bảng và cột cần thiết. Các lần chạy tiếp theo dùng lại dữ liệu.
+Compose tạo volume `cnpmproject_mysql_data` theo tên dự án mặc định. Với volume mới, MySQL nạp `backupdata.sql`. Ứng dụng đợi MySQL truy vấn được các bảng cần thiết. Các lần chạy tiếp theo dùng lại dữ liệu.
 
 ```sh
 docker compose ps
@@ -149,10 +145,9 @@ Cấu hình Compose đã chuyển từ `warehouse/docker-compose.yml` sang `comp
 |---|---|
 | Không tìm thấy `docker` hoặc không kết nối được daemon | Cài hoặc mở Docker Desktop, hoặc khởi động Docker Engine trên Linux. |
 | Không tìm thấy file Compose | Mở thư mục có `compose.yaml`, bỏ tùy chọn `-f warehouse/docker-compose.yml` cũ và kiểm tra `docker compose version`. |
-| MySQL báo `unhealthy` | Xem `docker compose logs mysql`, kiểm tra hai file SQL và cấu hình lúc tạo volume. |
-| Một số API trả 501 | Xem [giới hạn của schema mẫu](warehouse/README.md#giới-hạn-do-cấu-trúc-dump). |
+| MySQL báo `unhealthy` | Xem `docker compose logs mysql`, kiểm tra `backupdata.sql` và cấu hình lúc tạo volume. |
 
-Nếu muốn chạy với MySQL có sẵn, xem [hướng dẫn Java và Maven](warehouse/README.md#chạy-với-database-hiện-có). Script PostgreSQL cũ đã được thay bằng các script Compose dùng MySQL, phù hợp với dữ liệu của dự án.
+Chạy thủ công cần JDK 17, Maven 3.8+ và MySQL 8. Tạo database trống `warehouse_db` với bộ ký tự `utf8mb4`, nạp `backupdata.sql`, rồi trong `warehouse/` đặt `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` và chạy `mvn spring-boot:run`. Profile `dev` tắt Flyway và không tự sửa schema.
 
 **Quy ước Git:** nhánh `main` ổn định, phát triển trên nhánh `feature/<tên-chức-năng>`, tạo Pull Request để review trước khi merge.
 
