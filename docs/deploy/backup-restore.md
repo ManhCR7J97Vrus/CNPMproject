@@ -2,7 +2,9 @@
 
 [Bàn giao](README.md) · [Triển khai](deployment-guide.md) · [Biên bản](verification.md)
 
-**Trạng thái ngày 13/12/2026 — chưa thực thi.** Đây là phương án đề xuất cho bộ mã `79b6300`. Chỉ thực hiện sau khi người phụ trách đồng ý về nguồn, đích, thời gian và nơi lưu bản sao. Không dùng quy trình này để ghi đè database đang phục vụ.
+**Đã sao lưu và phục hồi thử ngày 13/12/2026** với bản `79b6300`. Hai tiến trình MySQL 8.4.11 dùng thư mục dữ liệu riêng trên Windows. Bản sao khớp SHA-256 sau khi chuyển. Dữ liệu 13 bảng và kết quả đọc qua ứng dụng khớp nguồn. Xem [số đo và kết quả thực tế](verification.md).
+
+Các lệnh Docker bên dưới là hướng dẫn cho lần chạy bằng container. Lần thử dùng trực tiếp `mysqldump` với các tùy chọn ở mục 2 và `mysql` qua TCP trên `127.0.0.1`. Chưa kiểm chứng thao tác chuyển tệp và gắn volume bằng Docker. Chỉ thực hiện trên nguồn và đích đã được phép. Không ghi đè database đang phục vụ.
 
 ## 1. Xác định đúng dữ liệu
 

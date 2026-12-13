@@ -2,7 +2,7 @@
 
 [Bàn giao](README.md) · [Kết quả kiểm tra](verification.md) · [Sao lưu và khôi phục](backup-restore.md)
 
-Áp dụng cho `79b6300cd0f8acbf2d8a326b35639847e0b4a669`. Đây là **quy trình đề xuất cho môi trường thử riêng**. Chưa chạy ứng dụng ở lần đối chiếu này. Phải được phép trước khi dựng môi trường, vì lần khởi động đầu sẽ tạo volume, nạp dữ liệu và có thể tạo tài khoản.
+Áp dụng cho `79b6300cd0f8acbf2d8a326b35639847e0b4a669`. Đã [chạy JAR trực tiếp với MySQL tạm](verification.md) trên Windows. Quy trình Docker Compose bên dưới mới được kiểm tra cấu hình, chưa chạy container. Phải được phép trước khi dựng môi trường, vì lần khởi động đầu sẽ tạo volume, nạp dữ liệu và có thể tạo tài khoản.
 
 ## 1. Chuẩn bị và chọn phiên bản
 
@@ -83,7 +83,7 @@ Trên Linux/macOS dùng `curl` thay `curl.exe`. Mong đợi health trả 200 và
 
 ## 5. Cấp tài khoản dùng thử
 
-Mở `http://localhost:8090/` trên máy chạy ứng dụng. Các tên dưới đây lấy từ [AccountBootstrap](../../warehouse/src/main/java/com/warehouse/service/impl/AccountBootstrap.java), chưa xác nhận đăng nhập thực tế. Ứng dụng bỏ qua tên đã có, không phân biệt hoa thường. Tài khoản `admin` có sẵn trong dump độc lập với `demo_admin`.
+Mở `http://localhost:8090/` trên máy chạy ứng dụng. Các tên dưới đây lấy từ [AccountBootstrap](../../warehouse/src/main/java/com/warehouse/service/impl/AccountBootstrap.java), đều đã đăng nhập được qua API ở lần chạy JAR với dữ liệu thử. Ứng dụng bỏ qua tên đã có, không phân biệt hoa thường. Tài khoản `admin` có sẵn trong dump độc lập với `demo_admin`.
 
 | Tên dự kiến | Vai trò | Phép thử đề xuất |
 |---|---|---|
@@ -92,6 +92,8 @@ Mở `http://localhost:8090/` trên máy chạy ứng dụng. Các tên dưới 
 | `staff` | STAFF | Đọc tồn. API báo cáo quản lý phải trả 403. |
 | `customer`, `customer2` | CUSTOMER | Xem đơn của mình. Chỉ thử truy cập chéo khi có đơn thử thuộc hai tài khoản. |
 | `driver` | DRIVER | Xem chuyến của mình qua `GET /api/v1/shipments/mine`. Danh sách trống có thể do chưa được phân công. |
+
+**Nếu kiểm thử tích hợp trả 401 ở bước đăng nhập**, kiểm tra tên người dùng trong [WarehouseWorkflowTest](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) và bộ dữ liệu dùng cho test. Bộ test gọi `admin` trước tiên. Đặt `WAREHOUSE_ADMIN_PASSWORD` không đổi mật khẩu của `admin` đã có trong dữ liệu mẫu. Cần bộ dữ liệu thử phù hợp với test, kể cả `supplier` và `dispatcher`. Không đặt lại mật khẩu trên hệ thống đang dùng để chạy test.
 
 Khi `WAREHOUSE_DEMO=true`, các tài khoản tự tạo dùng chung mật khẩu khởi tạo, kể cả quản trị viên. **Không gửi mật khẩu này cho người chấm.** Để cấp quyền riêng trong môi trường được duyệt, quản trị viên mở **Tài khoản → Tạo tài khoản**, nhập tên đăng nhập, họ tên, mật khẩu riêng và chọn vai trò tối thiểu. Chọn STAFF nếu chỉ cần tra tồn, MANAGER nếu cần xem báo cáo. Thử lại từ cửa sổ riêng tư, giao thông tin qua kênh riêng và bỏ chọn **Hoạt động** khi hết thời gian chấm. Đối chiếu [ma trận quyền](../ui/role-matrix.md).
 

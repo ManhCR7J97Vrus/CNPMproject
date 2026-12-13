@@ -4,7 +4,7 @@
 
 Ngày đối chiếu 13/12/2026. Bản ứng dụng [`79b6300`](https://github.com/ManhCR7J97Vrus/CNPMproject/tree/79b6300cd0f8acbf2d8a326b35639847e0b4a669) của `ManhCR7J97Vrus/CNPMproject`. Nhánh tài liệu `feat/demo-release`.
 
-**Đã kiểm tra tĩnh** cấu hình Compose và đối chiếu mã nguồn, Dockerfile, cấu trúc dữ liệu mẫu. **Chưa kiểm chứng** việc khởi động trên máy sạch, đăng nhập, sao lưu, phục hồi và truy cập demo từ bên ngoài.
+**Đã chạy thành công JAR và khôi phục dữ liệu trên MySQL tạm.** Sau phục hồi, cả 13 bảng với 175 dòng đều khớp nguồn. Ứng dụng đọc lại được tồn kho và báo cáo. [Biên bản kiểm tra](verification.md) ghi riêng lỗi đăng nhập của bộ kiểm thử tích hợp và những phần còn chờ kiểm tra bằng Docker.
 
 | Việc cần làm | Tài liệu sử dụng |
 |---|---|
@@ -18,10 +18,11 @@ Ngày đối chiếu 13/12/2026. Bản ứng dụng [`79b6300`](https://github.c
 |---|---|
 | Mã chạy | Git đã có `compose.yaml` ở gốc và một tệp khởi tạo `backupdata.sql`. Dùng đúng SHA trong biên bản. |
 | Kiểm kê | Bản này có 13 bảng. `stocktakes`, `stocktake_lines` và UI kiểm kê đang chờ tích hợp. [Thiết kế của Nguyễn Xuân Thành](../database/README.md) chỉ dùng để đối chiếu. |
-| Máy sạch | Cần một lần chạy được phê duyệt với tên dự án và volume mới. Đề nghị đối chiếu SHA và kết quả với Nguyễn Việt Anh trước khi ký nhận. |
-| Dữ liệu | Chưa có bản sao lưu hoặc biên bản khôi phục thử cho SHA này. Không thay thế dữ liệu đang dùng bằng bộ mẫu. |
+| Môi trường sạch | Đã chạy từ bản xuất Git sạch trên Windows bằng JDK 17 và MySQL 8.4.11. Compose đọc được cấu hình. Cần kiểm tra tiếp Docker Engine, image, mount và volume mới. |
+| Kiểm thử | 127 ca đạt khi build. 12 ca tích hợp bị bỏ qua. Khi bật riêng, khâu đăng nhập `admin` trả 401 trước khi chạy các ca. |
+| Dữ liệu | Đã sao lưu, kiểm tra SHA-256, nạp vào máy chủ MySQL tạm thứ hai và so sánh dữ liệu. Chỉ dùng dữ liệu thử. |
 | Demo bên ngoài | **Chưa có URL được xác minh.** Chỉ ghi nhận sau khi người chấm mở được từ thiết bị của họ, đăng nhập và thử đúng quyền. |
-| Tài khoản | Đã xác định năm vai trò từ mã. Chưa cấp tài khoản cho người chấm. Không gửi mật khẩu qua Git. |
+| Tài khoản | Đã đăng nhập qua API bằng sáu tài khoản thuộc năm vai trò trên môi trường tạm. Chưa cấp tài khoản cho người chấm. Không gửi mật khẩu qua Git. |
 
 `http://localhost:8090/` chỉ dùng trên máy chạy ứng dụng với cấu hình mặc định. Nếu gửi địa chỉ này cho người chấm, trình duyệt sẽ kết nối đến máy của chính họ.
 

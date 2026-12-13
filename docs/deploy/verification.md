@@ -4,7 +4,7 @@
 
 [Hồ sơ bàn giao](README.md) · [Các bước chạy](deployment-guide.md) · [Quy trình phục hồi](backup-restore.md)
 
-**Kết luận.** Đã kiểm tra cấu hình và mã tại một SHA cố định. Compose CLI đọc được cấu hình mặc định và bộ biến thử. Chưa có kết quả chạy ứng dụng trên máy sạch hoặc xác nhận người chấm truy cập được từ bên ngoài.
+**Chạy JAR, sao lưu và phục hồi thử đều đạt** trên Windows với MySQL 8.4.11. Có một lỗi ở bước đăng nhập của bộ kiểm thử tích hợp. Chưa xác nhận chạy container, thao tác giao diện hay truy cập demo bên ngoài.
 
 ## 1. Mốc đối chiếu
 
@@ -14,8 +14,8 @@
 | Nhánh bàn giao | `feat/demo-release` tách từ SHA trên. Commit tài liệu có SHA riêng, không phải một bản build mới. |
 | Bản trên máy | `main` tại `a167aa02dbbb57ea66c435fc2ccc8ded37d57ddf` có thay đổi chưa commit. Chỉ sử dụng Git blob từ bản kiểm tra cho phần đối chiếu. |
 | Máy thực hiện | Windows x64, phiên bản hệ điều hành `10.0.26300`, PowerShell 7.7.0, Git 2.56.0.windows.2 |
-| Công cụ | Docker Compose CLI độc lập v2.39.4. Không tìm thấy `docker`, `java`, `mvn`, `mysql`, `mysqldump` trên PATH của phiên. Chưa kiểm tra kết nối Docker Engine. |
-| Phạm vi | Phân tích tĩnh qua `git show` và `git ls-tree`. Không clone để chạy thử, không build, không tạo container hay volume, không kết nối database. |
+| Công cụ | Docker Compose CLI độc lập v2.39.4, Amazon Corretto 17.0.21, Maven 3.9.11, MySQL Community Server và công cụ dòng lệnh 8.4.11. Dùng đường dẫn riêng cho bộ công cụ. |
+| Phạm vi | Đối chiếu Git và Compose ở mục 2. Build từ bản xuất Git và chạy trực tiếp ở mục 3–4. Không có Docker Engine khả dụng trong phiên này. |
 
 ### Dấu kiểm tra tệp nguồn
 
@@ -27,7 +27,7 @@ SHA-256 tính trên byte của `git show <SHA>:<đường-dẫn>`. Bản checkou
 | [Dockerfile](../../warehouse/Dockerfile) | `b1fbe8a9143c5e8762f25b5112f3b8d5cb89932380789b5844218c34f34eaecc` |
 | [backupdata.sql](../../backupdata.sql) | `bef7d97abdd345ed041ecaf015a85c08de8ccd09ce08cae400c5c5f7fc768cb3` |
 
-## 2. Phép kiểm đã thực hiện
+## 2. Kiểm tra tĩnh cấu hình và mã nguồn
 
 Đầu vào của Compose là nội dung `compose.yaml` lấy từ Git qua stdin, trong thư mục tài liệu không có `.env`. Đã đọc kết quả `config --format json` trong bộ nhớ và chỉ ghi các trường cần thiết. Các lệnh sau minh họa cách lặp lại bằng CLI độc lập từ repo ở đúng bản. Thay `docker-compose` bằng `docker compose` nếu dùng plugin.
 
@@ -51,30 +51,73 @@ git show 79b6300cd0f8acbf2d8a326b35639847e0b4a669:compose.yaml | docker-compose 
 
 Không sử dụng kết quả Maven từ thư mục cục bộ, kết quả thử phiên bản khác hoặc hình minh họa làm bằng chứng cho SHA đã chọn. [Biên bản của Nguyễn Xuân Thành](../database/verification.md) mô tả môi trường riêng dựa trên `8662d2c` và thay đổi cục bộ. Commit [43a1bc4](https://github.com/ManhCR7J97Vrus/CNPMproject/commit/43a1bc436ca6189e23be65b68a8f33046bc5d8d0) bổ sung tài liệu. Việc tích hợp schema, UI và API kiểm kê cần được kiểm tra lại trên SHA mới.
 
-## 3. Danh sách chờ kiểm tra thực tế
+## 3. Chạy ứng dụng từ bản xuất sạch
 
-Mỗi ca phải ghi ngày giờ, SHA, môi trường, người kiểm tra, kết quả quan sát và vị trí bằng chứng. Không dùng kết quả mong đợi để điền cột thực tế.
+Ngày 13/12/2026, giờ Việt Nam. Dùng `git archive` tại SHA ở mục 1, không mang theo `.env`, thư mục build hay thay đổi cục bộ. Đối chiếu 237 tệp với Git trước khi build, không có sai khác nội dung sau khi chuẩn hóa xuống dòng. Đây là thư mục và cơ sở dữ liệu mới trên máy có sẵn công cụ, chưa thử cài từ đầu trên máy trắng.
 
-| Mã | Thao tác được đề xuất sau khi có phép | Điều kiện đạt | Thực tế |
-|---|---|---|---|
-| RUN01 | Clone đúng SHA trên máy sạch. Ghi phiên bản Docker client, Engine, Compose, kiến trúc, cổng và project mới. | Working tree sạch, chưa có volume trùng, Docker Server sẵn sàng. | Chưa kiểm chứng |
-| RUN02 | Build và khởi động hai dịch vụ. Kiểm tra `ps -a` và log đã lọc. | Build thành công, mysql healthy, app khởi động, mount đúng. | Chưa kiểm chứng |
-| RUN03 | Mở trang gốc và health. Gọi inventory không có token. | Có giao diện đăng nhập, health 200 và `UP`, inventory 401. | Chưa kiểm chứng |
-| RUN04 | Đăng nhập theo vai trò rồi đọc tồn và báo cáo. | MANAGER đọc tồn, STAFF không đọc được báo cáo quản lý, tài khoản bị khóa không đăng nhập được. | Chưa kiểm chứng |
-| RUN05 | So số dư từ API với SQL chỉ đọc trên volume mới. Dừng rồi chạy lại cùng project, không xóa volume. | Số dư, mã lô, ô và số tài khoản giữ nguyên khi không có giao dịch. Đăng nhập lại nếu token hết hiệu lực. | Chưa kiểm chứng |
-| BK01 | Sao lưu nguồn đã được phép và ghi SHA-256. | Lệnh thành công, kích thước hợp lệ, hash khớp sau chuyển. | Chưa kiểm chứng |
-| BK02 | Phục hồi thử vào đích trống biệt lập, đối chiếu theo [quy trình](backup-restore.md). | Không lỗi, nguồn nguyên vẹn, schema, số lượng, số dư và view khớp nguồn. | Chưa kiểm chứng |
-| DEMO01 | Người chấm mở URL từ thiết bị của mình, đăng nhập bằng tài khoản riêng và tra dữ liệu mẫu. | Có xác nhận từ người chấm kèm thời điểm, URL, SHA, vai trò và thời hạn truy cập. | Chưa có URL đã xác minh |
+| Mã | Phép kiểm | Kết quả |
+|---|---|---|
+| RUN01 | Chạy Compose với `-p cnpm-ha-01 config --quiet` và `config --services` từ bản xuất | Thành công, có `mysql` và `app`. Chỉ đọc cấu hình. |
+| RUN02 | Chạy `mvn -B -ntp -o package` trong `warehouse` với kho phụ thuộc cục bộ đã chuẩn bị | `BUILD SUCCESS` lúc 08:12:59, thời gian 25,984 giây. Tổng 139 ca, 127 đạt, 12 bỏ qua, 0 lỗi. |
+| RUN03 | Chạy `java -jar` với profile `dev`, `WAREHOUSE_DEMO=true`, tên quản trị `demo_admin`, JWT 3.600 giây, không đặt `JWT_SECRET` | Ứng dụng báo sẵn sàng lúc 08:17:07 sau 7,984 giây. `GET /` và `GET /js/pages/index.js` trả 200, có biểu mẫu đăng nhập và mã gọi login. Health trả 200 với `UP`. |
+| RUN04 | Đăng nhập, kiểm tra quyền và đối chiếu truy vấn | Sáu tài khoản đăng nhập được. Sai mật khẩu hoặc đọc tồn không có token đều trả 401. Chi tiết bên dưới. |
+| RUN05 | Dừng ứng dụng và MySQL, mở lại trên cùng thư mục dữ liệu nguồn | Dữ liệu 13 bảng giữ nguyên. JWT cũ nhận 401. Đăng nhập lại thành công, số dư khớp SQL. |
 
-## 4. Phiếu xác nhận cho lần chạy sau
+SHA-256 của `warehouse-0.0.1-SNAPSHOT.jar` là `febc0140918177907ad194e0866bab5bb795c488e2eb5343040e7710c4435712`.
 
-| Nội dung cần ghi | Tình trạng |
+### Đăng nhập và phân quyền qua HTTP
+
+Các đường dẫn API dưới đây có tiền tố `/api/v1`. Ứng dụng thử chỉ lắng nghe trên `127.0.0.1:50072`. Đây là cổng tạm, không phải địa chỉ demo.
+
+| Tài khoản | Vai trò | Kết quả thực tế |
+|---|---|---|
+| `demo_admin` | ADMIN | Đọc danh sách, tạo và khóa một tài khoản thử qua `/users` đều trả 200. |
+| `manager` | MANAGER | `/inventory/summary` và `/reports/stock-summary` trả 200. `/users` trả 403. |
+| `staff` | STAFF | `/inventory` trả 200. Cùng báo cáo tồn kho trả 403. |
+| `customer`, `customer2` | CUSTOMER | Cả hai đọc được `/outbound-orders`, HTTP 200. |
+| `driver` | DRIVER | `/shipments/mine` trả 200. |
+
+Tài khoản STAFF mới `qa_backup_ha` đăng nhập được trước khi khóa. Sau khi khóa, cả đăng nhập lại và đọc tồn bằng token vừa cấp đều trả 401. Dùng trạng thái khóa của tài khoản này để phân biệt bản sao với dữ liệu mẫu ban đầu.
+
+### Lỗi khi bật 12 ca tích hợp
+
+Lúc 08:17:50–08:18:07, chạy riêng `mvn -B -ntp -o -Dtest=WarehouseWorkflowTest test` với `WAREHOUSE_MYSQL_TEST=true` trên một MySQL tạm khác, cổng 49671. Nạp cùng dữ liệu mẫu và đặt tên quản trị `admin` cùng mật khẩu thử mới.
+
+**Không đạt ở bước chuẩn bị.** [WarehouseWorkflowTest.java](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) dòng 59 gọi đăng nhập `admin` trong `@BeforeAll`, mong đợi 200 nhưng nhận 401. Maven báo `BUILD FAILURE`. Chưa chạy được nội dung 12 ca, không cộng các ca này vào số đạt.
+
+Truy vấn trước và sau khi chạy đều thấy `admin` có sẵn, thiếu `supplier` và `dispatcher` mà bộ test cũng yêu cầu. [AccountBootstrap](../../warehouse/src/main/java/com/warehouse/service/impl/AccountBootstrap.java) bỏ qua tên đã tồn tại. Cần đối chiếu dữ liệu khởi tạo dành riêng cho bộ test trước khi chạy lại. Không thay đổi tài khoản có sẵn để làm cho test đạt.
+
+## 4. Sao lưu và khôi phục trên hai máy chủ MySQL tạm
+
+Lượt `test-8b707095` từ 08:16:53 đến 08:17:38 ngày 13/12/2026. Cả hai tiến trình chỉ nghe trên `127.0.0.1`, dùng `--no-defaults`, cổng và thư mục dữ liệu riêng. Kiểm tra PID, `@@datadir`, `@@port` và UUID máy chủ. Hai schema đều có 0 đối tượng trước khi nạp. Không kết nối tới database đang dùng.
+
+1. **Nguồn** dùng `warehouse_db` tại cổng 50070. Nạp `backupdata.sql` từ bản xuất sạch được 168 dòng, gồm 14 tài khoản. Ứng dụng tạo thêm sáu tài khoản và phép thử tạo thêm một tài khoản.
+2. **BK01 đạt.** Dừng ứng dụng để không phát sinh ghi. Dùng tài khoản MySQL `warehouse` và các tùy chọn `mysqldump` trong [hướng dẫn sao lưu](backup-restore.md). Lệnh trả mã 0 sau khoảng 0,12 giây. Tệp dài 39.684 byte, không có lệnh chọn hoặc tạo database. Dừng MySQL nguồn trước khi phục hồi.
+3. **BK02 đạt.** Sao chép tệp, so SHA-256 rồi nạp qua đầu vào chuẩn của `mysql` vào `warehouse_restore` trên cổng 50071. Lệnh trả mã 0 sau khoảng 0,44 giây, chỉ tính thời gian nhập. Truy vấn lại bằng tài khoản ứng dụng.
+4. **BK03 đạt.** Khởi động cùng JAR trên đích. Health và đăng nhập MANAGER trả 200. API tồn kho khớp SQL theo từng lô và ô. Toàn bộ JSON báo cáo từ 01/09 đến 30/11/2026 khớp nguồn, gồm 9 dòng với tổng tồn cuối kỳ 2.894. Tài khoản thử vẫn bị khóa và đăng nhập trả 401.
+
+| Đối soát | Nguồn ngay trước sao lưu | Đích sau khi nạp |
+|---|---:|---:|
+| Bảng / khóa ngoại | 13 / 27 | 13 / 27 |
+| Dòng dữ liệu / tài khoản | 175 / 21 | 175 / 21 |
+| Dòng trong `v_inventory_available` | 11 | 11 |
+| Cặp lô và ô / dòng có tồn hoặc giữ âm hay giữ vượt tồn | 11 / 0 | 11 / 0 |
+| Tồn thực / đang giữ | 2.894 / 270 | 2.894 / 270 |
+| Số biến động / `MAX(movement_id)` | 20 / 20 | 20 / 20 |
+| Tài khoản `qa_backup_ha` có `is_active=0` | 1 | 1 |
+
+**SHA-256 của bản sao trước và sau khi chuyển** là `ecb8ff0a4a64a440f61a00a035c62331de493923099a428244bbeacf277ea3a6`.
+
+**Đối chiếu toàn bộ dữ liệu.** Đọc từng bảng bằng `mysql -B -N` với `utf8mb4`, sắp xếp các dòng của `SELECT *`, ghép bằng LF rồi tính SHA-256. So sánh số dòng và mã băm riêng của từng bảng. Cả 13 bảng khớp trước và sau khi chạy JAR trên đích. Mã băm tổng hợp của ánh xạ tên bảng sang mã băm, dùng `json.dumps(rows, sort_keys=True)` và UTF-8, là `24907a0791c5bbc5b2042aaacbeb338b35f6af3ee87df6cc49cc22b069c13c4b`. Các mã này chỉ áp dụng cho lần thử trên.
+
+Đã dừng các tiến trình thử và xóa hai tệp dump tạm sau đối chiếu. Không đưa dữ liệu, mật khẩu, JWT hoặc log thô lên Git.
+
+## 5. Phần còn chờ xác minh
+
+| Hạng mục | Cần bổ sung |
 |---|---|
-| Người chạy, người đối chiếu, thời gian, SHA triển khai | Chờ xác nhận |
-| OS, Docker Engine, Compose, image ID hoặc digest, project, cổng, volume | Chưa có thông tin của máy thử |
-| Kết quả từng mã RUN, đường dẫn log hoặc ảnh đã che dữ liệu | Chờ chạy |
-| Mã bản sao, hash, thời gian phục hồi, sai lệch nguồn và đích | Chờ diễn tập |
-| URL ngoài máy chạy, người chấm xác nhận, vai trò, hạn thu hồi | Chưa xác nhận. `localhost` không phải URL bàn giao. |
-| Kết luận nghiệm thu và việc cần xử lý | Chưa đủ minh chứng vận hành |
+| Docker trên máy sạch | Phiên bản Engine, image ID, build, trạng thái healthy, mount và dữ liệu sau khi khởi động lại cùng volume. Chạy lại quy trình sao lưu bằng container. |
+| Kiểm thử | Xử lý điều kiện đăng nhập của 12 ca tích hợp. Thử giao diện trong trình duyệt theo [bộ hồi quy](../test/ui/regression.md). |
+| Demo bên ngoài | Chưa có URL hoặc xác nhận từ người chấm. Chỉ ghi đạt sau khi người chấm mở được URL, đăng nhập bằng tài khoản riêng và kiểm tra đúng quyền. Ghi SHA, thời điểm và hạn thu hồi. |
 
-Không chụp token, mật khẩu, cookie, toàn bộ kết quả `config` hoặc dữ liệu khách. Ghi mã lỗi, bước tái hiện, môi trường và khác biệt so với mong đợi vào [phiếu chuyển lỗi](../test/ui/bug-handoff.md).
+Khi chuyển lỗi, ghi các bước tái hiện và kết quả đã che thông tin nhạy cảm vào [phiếu chuyển lỗi](../test/ui/bug-handoff.md).
