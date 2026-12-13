@@ -14,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class InboundOrder {
+public class InboundOrder { // bang don hang nhap
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "inbound_order_id")
