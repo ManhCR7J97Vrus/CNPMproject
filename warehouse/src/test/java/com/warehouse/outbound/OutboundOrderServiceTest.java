@@ -20,8 +20,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import com.warehouse.dto.request.OutboundOrderRequest;
@@ -37,6 +40,7 @@ import com.warehouse.entity.enums.MovementType;
 import com.warehouse.entity.enums.OutboundStatus;
 import com.warehouse.entity.enums.Priority;
 import com.warehouse.entity.enums.Role;
+import com.warehouse.event.OutboundApprovedEvent;
 import com.warehouse.exception.ErrorCode;
 import com.warehouse.service.impl.OutboundOrderServiceImpl;
 import com.warehouse.service.impl.ServiceFixtures;
@@ -50,10 +54,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 
 @DisplayName("Module 6 - Xuất kho (OutboundOrderServiceImpl)")
 class OutboundOrderServiceTest {
     final Repos repos = new Repos();
+    final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     OutboundOrderServiceImpl service;
     User customer;
     Product noodles;
@@ -85,7 +91,7 @@ class OutboundOrderServiceTest {
         stockOf(milk, suaExpired, suaFresh);
         stockOf(beef, boC0101);
         when(repos.products.findById(1L)).thenReturn(Optional.of(noodles));
-        service = ServiceFixtures.outboundService(repos);
+        service = ServiceFixtures.outboundService(repos, events);
     }
 
     @AfterEach
@@ -198,7 +204,7 @@ class OutboundOrderServiceTest {
     }
 
     @Test
-    @DisplayName("Duyệt đơn: giữ tồn đúng số lượng và ghi sổ loại Giữ chỗ")
+    @DisplayName("Duyệt đơn: giữ tồn, ghi sổ Giữ chỗ và phát đúng một sự kiện")
     void approveReservesStock() {
         OutboundItem line = item(30, noodles, 50);
         OutboundOrder order = order(13, OutboundStatus.NEW, line);
@@ -212,6 +218,8 @@ class OutboundOrderServiceTest {
         assertThat(line.getQtyReserved()).isEqualByComparingTo("50");
         verify(repos.movements).append(eq(1L), eq(1L), isNull(), eq(MovementType.RESERVE), eq("PX-TEST-13"),
                 eq(qty(50)), eq(2L), any(), isNull(), isNull());
+        verify(events).publishEvent(new OutboundApprovedEvent(13L, "PX-TEST-13", 2L));
+        verifyNoMoreInteractions(events);
     }
 
     @Test
@@ -222,6 +230,7 @@ class OutboundOrderServiceTest {
         assertAppError(() -> service.approveOrder(14L), ErrorCode.INSUFFICIENT_STOCK, "BO-DL-001 thiếu 840");
         assertThat(order.getStatus()).isEqualTo(OutboundStatus.NEW);
         assertThat(boC0101.getQtyReserved()).isEqualByComparingTo("40");
+        verifyNoInteractions(events);
     }
 
     @Test
@@ -247,6 +256,7 @@ class OutboundOrderServiceTest {
         order(16, OutboundStatus.APPROVED, item(60, noodles, 50));
 
         assertAppError(() -> service.approveOrder(16L), ErrorCode.INVALID_STATE, "Đơn không còn chờ duyệt");
+        verifyNoInteractions(events);
     }
 
     // ----- Nhân viên lấy hàng, đóng gói -----

@@ -7,6 +7,7 @@ import com.warehouse.entity.enums.OutboundStatus;
 import com.warehouse.entity.enums.Role;
 import com.warehouse.entity.enums.Priority;
 import com.warehouse.entity.enums.ShipmentStatus;
+import com.warehouse.event.OutboundApprovedEvent;
 import com.warehouse.exception.AppException;
 import com.warehouse.exception.ErrorCode;
 import com.warehouse.mapper.OutboundOrderMapper;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import static com.warehouse.util.WarehouseRules.*;
@@ -35,6 +37,7 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
     private final PickingPlanner planner;
     private final StockWriteLock lock;
     private final StockLedger ledger;
+    private final ApplicationEventPublisher events;
 
     @Override
     @Transactional(readOnly = true)
@@ -127,6 +130,7 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
         applyPlan(order, lines(order));
         order.setApprovedBy(manager);
         order.setStatus(OutboundStatus.APPROVED);
+        events.publishEvent(new OutboundApprovedEvent(order.getId(), order.getOrderNo(), manager.getId()));
         return response(order, false, true);
     }
 
