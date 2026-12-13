@@ -38,6 +38,7 @@ class StockLedger {
     }
 
     BigDecimal available(Inventory row) {
+        // Hàng chưa giữ chỗ vẫn có thể bị chặn xuất, chẳng hạn khi lô hết hạn hoặc ô bị khóa.
         return eligible(row) ? unreserved(row) : ZERO;
     }
 
@@ -91,6 +92,7 @@ class StockLedger {
     }
 
     void dispatch(Inventory row, BigDecimal qty, String reference, User user) {
+        // Nhả phần đã giữ cho đơn này trước khi trừ tồn thực để add() chỉ bảo vệ phần giữ còn lại.
         release(row, qty, reference, user);
         add(row, qty.negate());
         append(row.getBatch(), row.getLocation(), null, MovementType.OUT, reference, qty.negate(), user, null);
