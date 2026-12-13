@@ -10,7 +10,6 @@ Phạm vi: Test Plan, kịch bản, dữ liệu, báo cáo thực thi, sổ lỗ
 | [`execution-report.md`](execution-report.md) | Báo cáo theo loại và SHA `79b6300`: unit 127/127 đạt, tích hợp chưa chạy được |
 | [`defect-log.md`](defect-log.md) | Sổ lỗi: BUG-02 và BUG-03 đã tái hiện, BUG-01 nghi vấn, khoảng trống GAP-01…06 |
 | [`regression-checklist.md`](regression-checklist.md) | Ca chạy lại trên bản cuối |
-| [`evidence/`](evidence/README.md) | Surefire, ảnh (`evidence/79b6300/`) |
 
 ## Tình trạng (SHA `79b6300`)
 
