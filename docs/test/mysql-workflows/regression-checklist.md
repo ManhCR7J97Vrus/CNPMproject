@@ -6,8 +6,8 @@ Chạy trên SHA cuối sau khi mọi sửa lỗi đã merge. Mỗi dòng ghi k�
 
 | # | Việc | Lệnh / nơi chạy | Mong đợi | Kết quả |
 |---|---|---|---|---|
-| R-01 | Biên dịch và unit test | `mvn clean test` trong `warehouse/` | 127 test chạy, 0 lỗi; ca tích hợp bị bỏ qua nếu không đặt `WAREHOUSE_MYSQL_TEST` | Lượt 13/12, `79b6300`: 139 chạy, 0 lỗi, 12 bỏ qua (tích hợp) |
-| R-02 | Tích hợp MySQL | `mvn clean verify` với `WAREHOUSE_MYSQL_TEST=true` và `SPRING_PROFILES_ACTIVE=dev` trên schema thử vừa dựng lại | 12 test chạy, 0 bỏ qua. Ghi cả Surefire | Lượt 13/12: không profile → lỗi Flyway (BUG-02); profile `dev` → `login("admin")` 401 (BUG-03). Chưa chạy được |
+| R-01 | Biên dịch và unit test | `mvn clean test` trong `warehouse/` | 127 test chạy, 0 lỗi; ca tích hợp bị bỏ qua nếu không đặt `WAREHOUSE_MYSQL_TEST` | `79b6300`: 139 chạy, 0 lỗi, 12 bỏ qua (tích hợp) |
+| R-02 | Tích hợp MySQL | `mvn clean verify` với `WAREHOUSE_MYSQL_TEST=true` và `SPRING_PROFILES_ACTIVE=dev` trên schema thử vừa dựng lại | 12 test chạy, 0 bỏ qua. Ghi cả Surefire | không profile → lỗi Flyway (BUG-02); profile `dev` → `login("admin")` 401 (BUG-03). Chưa chạy được |
 | R-03 | Không có test bị bỏ qua ngầm | Đọc `target/surefire-reports/*.txt` | Tổng `Skipped` = 0 hoặc có giải thích | |
 
 ## 2. Thủ công / kịch bản (API hoặc giao diện)
@@ -32,7 +32,7 @@ Chạy trên SHA cuối sau khi mọi sửa lỗi đã merge. Mỗi dòng ghi k�
 | # | Ca | Mong đợi | Liên kết | Kết quả |
 |---|---|---|---|---|
 | R-16 | `staff` gọi `POST /users` | 403 | UI-06 | |
-| R-17 | `customer` đọc đơn của `customer2` | 404; `approve` bằng token `customer` 403 | UI-13 | |
+| R-17 | `customer` đọc đơn của `customer2` | 404; `approve` bằng token `customer` 403 | UI- | |
 | R-18 | `driver` mở chuyến của tài xế khác | 404 | UI-14 | |
 | R-19 | `staff` gọi báo cáo | 403 | UI-15 | |
 | R-20 | Tài khoản bị khóa | Đăng nhập thất bại; token cũ mất hiệu lực | UI-04, KT-01 | |
