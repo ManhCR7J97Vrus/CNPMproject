@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3686 1308" width="3686" height="1308" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs>
+<rect width="3686" height="1308" fill="#fff"/>
+<text x="1843.0" y="40" text-anchor="middle" font-size="24" font-weight="bold" fill="#1a1a1a">Activity Diagram — Đơn xuất kho: phân công, bàn giao, hủy, nhận trễ và hoàn hàng</text>
+<text x="1843.0" y="68" text-anchor="middle" font-size="14" fill="#555">Hiện trạng hệ thống Kho trung chuyển (CNPM). Nét liền: nhánh đã có. Nét đứt đỏ: nhánh chưa được hỗ trợ.</text>
+<rect x="20" y="110" width="3646" height="262" fill="#f3f8fc" stroke="#9aa5b1"/>
+<rect x="20" y="110" width="46" height="262" fill="#dfe6ee" stroke="#9aa5b1"/>
+<text transform="translate(50,241.0) rotate(-90)" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2d3d">Khách hàng</text>
+<rect x="20" y="372" width="3646" height="262" fill="#f6fbf3" stroke="#9aa5b1"/>
+<rect x="20" y="372" width="46" height="262" fill="#dfe6ee" stroke="#9aa5b1"/>
+<text transform="translate(50,503.0) rotate(-90)" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2d3d">Nhân viên kho</text>
+<rect x="20" y="634" width="3646" height="262" fill="#fdf8ee" stroke="#9aa5b1"/>
+<rect x="20" y="634" width="46" height="262" fill="#dfe6ee" stroke="#9aa5b1"/>
+<text transform="translate(50,765.0) rotate(-90)" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2d3d">Quản lý kho</text>
+<rect x="20" y="896" width="3646" height="262" fill="#f8f3fb" stroke="#9aa5b1"/>
+<rect x="20" y="896" width="46" height="262" fill="#dfe6ee" stroke="#9aa5b1"/>
+<text transform="translate(50,1027.0) rotate(-90)" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2d3d">Tài xế</text>
+<path d="M280.0,194.0 L379.0,194.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M537.0,194.0 L554.0,194.0 L554.0,718.0 L571.0,718.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M729.0,718.0 L767.0,718.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M842.0,768.0 L842.0,795.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="847.0" y="773.0" width="46.0" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="850.0" y="786.0" font-size="13" font-weight="bold" fill="#333">Không</text>
+<path d="M917.0,718.0 L955.0,718.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="920.0" y="697.0" width="23.2" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="923.0" y="710.0" font-size="13" font-weight="bold" fill="#333">Đủ</text>
+<path d="M921.0,834.0 L1147.0,834.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="924.0" y="813.0" width="190.4" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="927.0" y="826.0" font-size="13" font-weight="bold" fill="#333">khách/kho quyết định hủy</text>
+<path d="M1113.0,718.0 L1132.0,718.0 L1132.0,194.0 L1151.0,194.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M1226.0,244.0 L1226.0,795.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="1231.0" y="249.0" width="23.2" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1234.0" y="262.0" font-size="13" font-weight="bold" fill="#333">Có</text>
+<path d="M1305.0,834.0 L1404.0,834.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M1301.0,194.0 L1320.0,194.0 L1320.0,456.0 L1339.0,456.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="1304.0" y="173.0" width="46.0" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1307.0" y="186.0" font-size="13" font-weight="bold" fill="#333">Không</text>
+<path d="M1497.0,456.0 L1535.0,456.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M1610.0,506.0 L1610.0,679.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="1615.0" y="511.0" width="46.0" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1618.0" y="524.0" font-size="13" font-weight="bold" fill="#333">Không</text>
+<path d="M1531.0,718.0 L1418.0,718.0 L1418.0,495.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M1685.0,456.0 L1723.0,456.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="1688.0" y="435.0" width="23.2" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1691.0" y="448.0" font-size="13" font-weight="bold" fill="#333">Có</text>
+<path d="M1881.0,456.0 L1898.0,456.0 L1898.0,718.0 L1915.0,718.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M2073.0,718.0 L2111.0,718.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M2186.0,768.0 L2186.0,795.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arg)"/>
+<rect x="2191.0" y="773.0" width="23.2" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2194.0" y="786.0" font-size="13" font-weight="bold" fill="#c0392b">Có</text>
+<path d="M2107.0,834.0 L1994.0,834.0 L1994.0,757.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arg)"/>
+<path d="M2261.0,718.0 L2282.0,718.0 L2282.0,456.0 L2303.0,456.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="2264.0" y="697.0" width="46.0" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2267.0" y="710.0" font-size="13" font-weight="bold" fill="#333">Không</text>
+<path d="M2453.0,456.0 L2491.0,456.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="2456.0" y="435.0" width="23.2" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2459.0" y="448.0" font-size="13" font-weight="bold" fill="#333">Có</text>
+<path d="M2378.0,506.0 L2378.0,556.0 L1994.0,556.0 L1994.0,679.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="2383.0" y="511.0" width="46.0" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2386.0" y="524.0" font-size="13" font-weight="bold" fill="#333">Không</text>
+<path d="M2649.0,456.0 L2666.0,456.0 L2666.0,980.0 L2683.0,980.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M2841.0,980.0 L2879.0,980.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M2954.0,930.0 L2954.0,757.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arg)"/>
+<rect x="2959.0" y="909.0" width="30.8" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2962.0" y="922.0" font-size="13" font-weight="bold" fill="#c0392b">Trễ</text>
+<path d="M3029.0,980.0 L3050.0,980.0 L3050.0,194.0 L3071.0,194.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="3032.0" y="959.0" width="68.8" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="3035.0" y="972.0" font-size="13" font-weight="bold" fill="#333">Đúng hạn</text>
+<path d="M3033.0,718.0 L3074.0,718.0 L3074.0,194.0 L3071.0,194.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arg)"/>
+<path d="M3221.0,194.0 L3259.0,194.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<rect x="3224.0" y="173.0" width="23.2" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="3227.0" y="186.0" font-size="13" font-weight="bold" fill="#333">Có</text>
+<path d="M3417.0,194.0 L3516.0,194.0" fill="none" stroke="#333" stroke-width="1.8"  marker-end="url(#ar)"/>
+<path d="M3146.0,244.0 L3146.0,980.0 L3259.0,980.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arg)"/>
+<rect x="3151.0" y="249.0" width="46.0" height="18" fill="#ffffff" fill-opacity="0.85"/>
+<text x="3154.0" y="262.0" font-size="13" font-weight="bold" fill="#c0392b">Không</text>
+<path d="M3417.0,980.0 L3434.0,980.0 L3434.0,456.0 L3451.0,456.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arg)"/>
+<path d="M3530.0,495.0 L3530.0,679.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arg)"/>
+<path d="M3530.0,757.0 L3530.0,820.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arg)"/>
+<circle cx="266.0" cy="194" r="14" fill="#2c3e50"/>
+<rect x="379.0" y="155.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="458.0" y="183.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Tạo đơn xuất (NEW)</text>
+<text x="458.0" y="198.5" text-anchor="middle" font-size="13" fill="#1a1a1a">SKU, số lượng,</text>
+<text x="458.0" y="213.5" text-anchor="middle" font-size="13" fill="#1a1a1a">địa chỉ, hạn giao</text>
+<rect x="571.0" y="679.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="650.0" y="707.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Xem đơn chờ duyệt,</text>
+<text x="650.0" y="722.5" text-anchor="middle" font-size="13" fill="#1a1a1a">xem đề xuất lô</text>
+<text x="650.0" y="737.5" text-anchor="middle" font-size="13" fill="#1a1a1a">FIFO/FEFO</text>
+<polygon points="842.0,668.0 917.0,718 842.0,768.0 767.0,718" fill="#fff7d6" stroke="#2c3e50" stroke-width="2" />
+<text x="842.0" y="715.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Đủ hàng</text>
+<text x="842.0" y="730.0" text-anchor="middle" font-size="13" fill="#1a1a1a">khả dụng?</text>
+<rect x="763.0" y="795.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="842.0" y="823.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Báo thiếu SKU</text>
+<text x="842.0" y="838.5" text-anchor="middle" font-size="13" fill="#1a1a1a">INSUFFICIENT_STOCK</text>
+<text x="842.0" y="853.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Đơn vẫn NEW</text>
+<rect x="955.0" y="679.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="1034.0" y="707.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Duyệt &amp; giữ tồn</text>
+<text x="1034.0" y="722.5" text-anchor="middle" font-size="13" fill="#1a1a1a">(RESERVE)</text>
+<text x="1034.0" y="737.5" text-anchor="middle" font-size="13" fill="#1a1a1a">→ APPROVED</text>
+<polygon points="1226.0,144.0 1301.0,194 1226.0,244.0 1151.0,194" fill="#fff7d6" stroke="#2c3e50" stroke-width="2" />
+<text x="1226.0" y="191.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Khách yêu cầu</text>
+<text x="1226.0" y="206.0" text-anchor="middle" font-size="13" fill="#1a1a1a">hủy đơn?</text>
+<rect x="1147.0" y="795.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="1226.0" y="823.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Hủy đơn + ghi lý do</text>
+<text x="1226.0" y="838.5" text-anchor="middle" font-size="13" fill="#1a1a1a">trả số giữ (RELEASE)</text>
+<text x="1226.0" y="853.5" text-anchor="middle" font-size="13" fill="#1a1a1a">→ CANCELLED</text>
+<circle cx="1418.0" cy="834" r="15" fill="#fff" stroke="#2c3e50" stroke-width="2"/><circle cx="1418.0" cy="834" r="9" fill="#2c3e50"/>
+<rect x="1339.0" y="417.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="1418.0" y="453.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Lấy hàng theo lô/ô</text>
+<text x="1418.0" y="468.0" text-anchor="middle" font-size="13" fill="#1a1a1a">đã giữ → PICKING</text>
+<polygon points="1610.0,406.0 1685.0,456 1610.0,506.0 1535.0,456" fill="#fff7d6" stroke="#2c3e50" stroke-width="2" />
+<text x="1610.0" y="453.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Lô còn đủ</text>
+<text x="1610.0" y="468.0" text-anchor="middle" font-size="13" fill="#1a1a1a">điều kiện?</text>
+<rect x="1531.0" y="679.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="1610.0" y="715.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Đổi lô</text>
+<text x="1610.0" y="730.0" text-anchor="middle" font-size="13" fill="#1a1a1a">(reallocate)</text>
+<rect x="1723.0" y="417.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="1802.0" y="453.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Đóng gói</text>
+<text x="1802.0" y="468.0" text-anchor="middle" font-size="13" fill="#1a1a1a">→ PACKED</text>
+<rect x="1915.0" y="679.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="1994.0" y="707.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Tạo chuyến: chọn</text>
+<text x="1994.0" y="722.5" text-anchor="middle" font-size="13" fill="#1a1a1a">ĐVVC + tài xế</text>
+<text x="1994.0" y="737.5" text-anchor="middle" font-size="13" fill="#1a1a1a">→ ASSIGNED</text>
+<polygon points="2186.0,668.0 2261.0,718 2186.0,768.0 2111.0,718" fill="#fdecea" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="2186.0" y="715.0" text-anchor="middle" font-size="13" fill="#a93226">Tài xế trùng</text>
+<text x="2186.0" y="730.0" text-anchor="middle" font-size="13" fill="#a93226">lịch?</text>
+<rect x="2107.0" y="795.0" width="158" height="78" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="2186.0" y="823.5" text-anchor="middle" font-size="13" fill="#a93226">Đổi tài xế/giãn lịch</text>
+<text x="2186.0" y="838.5" text-anchor="middle" font-size="13" fill="#a93226" font-weight="bold">CHƯA HỖ TRỢ:</text>
+<text x="2186.0" y="853.5" text-anchor="middle" font-size="13" fill="#a93226">không kiểm tra</text>
+<polygon points="2378.0,406.0 2453.0,456 2378.0,506.0 2303.0,456" fill="#fff7d6" stroke="#2c3e50" stroke-width="2" />
+<text x="2378.0" y="453.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Đủ điều kiện</text>
+<text x="2378.0" y="468.0" text-anchor="middle" font-size="13" fill="#1a1a1a">bàn giao?</text>
+<rect x="2491.0" y="417.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="2570.0" y="445.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Bàn giao, ghi tên</text>
+<text x="2570.0" y="460.5" text-anchor="middle" font-size="13" fill="#1a1a1a">người nhận, ghi OUT</text>
+<text x="2570.0" y="475.5" text-anchor="middle" font-size="13" fill="#1a1a1a">→ HANDED_OVER</text>
+<rect x="2683.0" y="941.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="2762.0" y="969.5" text-anchor="middle" font-size="13" fill="#1a1a1a">Nhận hàng,</text>
+<text x="2762.0" y="984.5" text-anchor="middle" font-size="13" fill="#1a1a1a">vận chuyển</text>
+<text x="2762.0" y="999.5" text-anchor="middle" font-size="13" fill="#1a1a1a">đến khách</text>
+<polygon points="2954.0,930.0 3029.0,980 2954.0,1030.0 2879.0,980" fill="#fdecea" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="2954.0" y="977.0" text-anchor="middle" font-size="13" fill="#a93226">Giao đúng</text>
+<text x="2954.0" y="992.0" text-anchor="middle" font-size="13" fill="#a93226">hạn?</text>
+<rect x="2875.0" y="679.0" width="158" height="78" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="2954.0" y="715.0" text-anchor="middle" font-size="13" fill="#a93226">Gắn LATE + cảnh báo</text>
+<text x="2954.0" y="730.0" text-anchor="middle" font-size="13" fill="#a93226" font-weight="bold">CHƯA HỖ TRỢ</text>
+<polygon points="3146.0,144.0 3221.0,194 3146.0,244.0 3071.0,194" fill="#fff7d6" stroke="#2c3e50" stroke-width="2" />
+<text x="3146.0" y="191.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Khách nhận</text>
+<text x="3146.0" y="206.0" text-anchor="middle" font-size="13" fill="#1a1a1a">hàng?</text>
+<rect x="3259.0" y="155.0" width="158" height="78" rx="12" fill="#ffffff" stroke="#2c3e50" stroke-width="2" />
+<text x="3338.0" y="191.0" text-anchor="middle" font-size="13" fill="#1a1a1a">Khách nhận hàng</text>
+<text x="3338.0" y="206.0" text-anchor="middle" font-size="13" fill="#1a1a1a">(hoàn tất giao)</text>
+<circle cx="3530.0" cy="194" r="15" fill="#fff" stroke="#2c3e50" stroke-width="2"/><circle cx="3530.0" cy="194" r="9" fill="#2c3e50"/>
+<rect x="3259.0" y="941.0" width="158" height="78" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="3338.0" y="969.5" text-anchor="middle" font-size="13" fill="#a93226">Mang hàng về kho</text>
+<text x="3338.0" y="984.5" text-anchor="middle" font-size="13" fill="#a93226">(REFUSED)</text>
+<text x="3338.0" y="999.5" text-anchor="middle" font-size="13" fill="#a93226" font-weight="bold">CHƯA HỖ TRỢ</text>
+<rect x="3451.0" y="417.0" width="158" height="78" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="3530.0" y="445.5" text-anchor="middle" font-size="13" fill="#a93226">Kiểm đếm, nhập lại</text>
+<text x="3530.0" y="460.5" text-anchor="middle" font-size="13" fill="#a93226">kho (hoàn hàng),</text>
+<text x="3530.0" y="475.5" text-anchor="middle" font-size="13" fill="#a93226">chưa có phiếu RETURN</text>
+<rect x="3451.0" y="679.0" width="158" height="78" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="3530.0" y="707.5" text-anchor="middle" font-size="13" fill="#a93226">Xác nhận hoàn hàng,</text>
+<text x="3530.0" y="722.5" text-anchor="middle" font-size="13" fill="#a93226">xử lý lại đơn</text>
+<text x="3530.0" y="737.5" text-anchor="middle" font-size="13" fill="#a93226" font-weight="bold">CHƯA HỖ TRỢ</text>
+<circle cx="3530.0" cy="834" r="15" fill="#fff" stroke="#2c3e50" stroke-width="2"/><circle cx="3530.0" cy="834" r="9" fill="#2c3e50"/>
+<rect x="20" y="1188" width="3646" height="95" fill="#fafafa" stroke="#ccc"/>
+<text x="36" y="1212" font-size="15" font-weight="bold">Chú thích</text>
+<rect x="36" y="1224" width="46" height="24" rx="6" fill="#fff" stroke="#2c3e50" stroke-width="2"/><text x="92" y="1241" font-size="13">Hoạt động đã hỗ trợ</text>
+<polygon points="290,1236 313,1222 336,1236 313,1250" fill="#fff7d6" stroke="#2c3e50" stroke-width="2"/><text x="346" y="1241" font-size="13">Điểm quyết định</text>
+<rect x="500" y="1224" width="46" height="24" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"/><text x="556" y="1241" font-size="13" fill="#a93226">Nhánh chưa được hỗ trợ / thiếu kiểm tra</text>
+<text x="36" y="1270" font-size="12.5" fill="#444">Hủy đơn được ở các trạng thái NEW, APPROVED, PICKING, PACKED (chặn sau HANDED_OVER). Chỉ MANAGER duyệt, hủy, tạo chuyến; STAFF hoặc MANAGER lấy hàng, đóng gói, bàn giao; DRIVER chỉ xem chuyến của mình.</text>
+</svg>
