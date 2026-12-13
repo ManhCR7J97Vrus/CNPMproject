@@ -22,8 +22,6 @@ Chưa chạy bộ UI trên bản phục vụ nên **chưa có lỗi thực thi**
 
 Kiểm kê (UI-16) chưa có màn hình và API vì dump không có bảng phiếu kiểm kê và mã kiểm kê đã được gỡ. Không lập bug cho đến khi Thành bàn giao UI. Khi có màn hình, chạy lại UI-16 và ca hồi quy cùng mã.
 
-## Dòng gửi Phương
-
 `US02 | 5, 8 | Ma trận quyền và ca UI-01–UI-06, UI-13, UI-14 | docs/ui/role-matrix.md | UI-01, UI-06 | Chưa chạy trên bản phục vụ | docs/ui | | Chu Văn Hào | Chạy UI-01 và UI-06`
 
 `US04 | 5 | Wireframe 9 màn, kiểm kê đánh dấu đang thiết kế | docs/ui/wireframes.html | | Tài liệu | docs/ui/wireframes.html | | Chu Văn Hào | Bổ sung kiểm kê khi có UI`
