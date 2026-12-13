@@ -160,6 +160,7 @@ public class InboundOrderServiceImpl implements InboundOrderService {
         if (request != null) {
             requireLineIds(placements.keySet(), received);
         }
+        // Các lô cùng phiếu chưa được cộng vào tồn kho, nên phải nhóm riêng theo kho và khu để đối chiếu.
         Map<StorageZone, List<Batch>> planned = new HashMap<>();
         for (InboundItem line : received) {
             approveLine(order, line, placements.get(line.getId()), planned);
