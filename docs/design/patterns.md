@@ -8,7 +8,7 @@
 | **MVC** | Phân tách tầng giao diện, điều khiển và dữ liệu | **View:** `pages/outbound-detail.html`, `js/pages/outbound-detail.js`<br>**Controller:** `OutboundOrderController`<br>**Model/DTO:** `OutboundOrder`, `OutboundOrderResponse` | `suggest()`, `approveOrder()`, `pickOrder()`, `packOrder()` | Tách biệt giao diện người dùng (HTML/JS gọi REST API) khỏi tầng điều phối HTTP (`/api/v1/outbound-orders`) và tầng nghiệp vụ/dữ liệu (`OutboundOrderServiceImpl`, Entity). |
 | **Repository** | Spring Data JPA + Query khóa bi quan | `OutboundOrderRepository`<br>`OutboundItemRepository`<br>`InventoryRepository`<br>`InventoryMovementRepository` | `findByIdForUpdate()`<br>`findByBatchProductIdAndQtyOnHandGreaterThanForUpdate()`<br>`append(...)` | Đóng gói toàn bộ truy vấn SQL/JPQL xuống MySQL, hỗ trợ khóa mức dòng (`PESSIMISTIC_WRITE` / `FOR UPDATE`) khi duyệt đơn xuất để chống giữ quá tồn khi nhiều quản lý duyệt đồng thời. |
 | **Strategy** | Lựa chọn thuật toán sắp xếp lô động theo thuộc tính sản phẩm | `PickingPlanner`<br>`SecurityConfig` (`PasswordEncoder`) | `candidates(Product, boolean)`<br>`passwordEncoder()` | Thay đổi linh hoạt chiến lược chọn lô xuất (**FEFO** cho sản phẩm có hạn sử dụng, **FIFO** cho sản phẩm không hạn) và chiến lược mã hóa mật khẩu (`BCryptPasswordEncoder`) mà không làm thay đổi luồng duyệt đơn. |
-| **Observer** | Thiết kế đề xuất (Spring Application Events gắn vòng đời giao dịch) | `OutboundOrderServiceImpl` *(điểm phát đề xuất)*<br>`OutboundApprovedEvent` *(thiết kế)*<br>`OutboundApprovalNotificationListener` *(thiết kế)* | `ApplicationEventPublisher.publishEvent(...)`<br>`@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` | Thiết kế tách rời việc ghi nhận thông báo nội bộ ra khỏi giao dịch giữ tồn gốc, đảm bảo chỉ phát đúng 1 thông báo sau khi MySQL commit thành công và không phát khi rollback hoặc duyệt lặp. *(Chưa bổ sung vào mã nguồn Java do quy định đóng băng chỉnh sửa code).* |
+| **Observer** | Spring Application Events gắn với giao dịch duyệt đơn | `OutboundOrderServiceImpl`<br>`OutboundApprovedEvent`<br>`OutboundApprovalNotificationListener` | `ApplicationEventPublisher.publishEvent(...)`<br>`@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` | Ghi một dòng log nội bộ sau khi giao dịch duyệt đơn thành công. Xem mục 6 để đối chiếu mã nguồn và kiểm thử. |
 
 ---
 
@@ -49,3 +49,19 @@ Trong lớp `com.warehouse.service.impl.PickingPlanner`, phương thức `candid
 ## 5. Sơ đồ tuần tự duyệt xuất kho (Sequence Diagram)
 
 ![Sequence Diagram Duyệt xuất kho](outbound-approve-sequence.png)
+
+## 6. Observer khi duyệt đơn xuất kho
+
+Sau khi giữ tồn và chuyển đơn từ `NEW` sang `APPROVED`, [`approveOrder()`](../../warehouse/src/main/java/com/warehouse/service/impl/OutboundOrderServiceImpl.java) phát [`OutboundApprovedEvent`](../../warehouse/src/main/java/com/warehouse/event/OutboundApprovedEvent.java) trong giao dịch hiện tại. Sự kiện chỉ chứa ID đơn, mã đơn và ID người duyệt. Nếu thiếu tồn hoặc đơn đã được duyệt, phương thức dừng trước bước phát sự kiện.
+
+Spring chỉ gọi [`OutboundApprovalNotificationListener.onApproved()`](../../warehouse/src/main/java/com/warehouse/listener/OutboundApprovalNotificationListener.java) sau khi giao dịch commit thành công. Listener ghi log mức `INFO` và bỏ qua sự kiện nếu giao dịch rollback hoặc không có giao dịch. Phạm vi thông báo hiện tại chỉ gồm log nội bộ, chưa có thông báo trên giao diện hay email.
+
+### Kiểm thử ngày 13/12/2026
+
+Chạy `mvn test` với Java 17, Maven 3.9.11 và MySQL 8.4.11 tạm trên bản triển khai dựa trên `7fb0f5a`. Tổng cộng 167/167 ca đạt, không bỏ qua ca nào.
+
+| Bộ kiểm thử | Nội dung đối chiếu |
+| --- | --- |
+| [OutboundOrderServiceTest](../../warehouse/src/test/java/com/warehouse/outbound/OutboundOrderServiceTest.java) | Duyệt thành công phát đúng một sự kiện với đủ ba trường. Thiếu tồn hoặc duyệt lặp không phát sự kiện. |
+| [OutboundApprovalNotificationListenerTest](../../warehouse/src/test/java/com/warehouse/outbound/OutboundApprovalNotificationListenerTest.java) | Dùng Spring với kết nối JDBC giả lập. Listener chỉ chạy một lần sau commit, không chạy trước commit, sau rollback hoặc ngoài giao dịch. |
+| [WarehouseWorkflowTest](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) | Bật `WAREHOUSE_MYSQL_TEST=true` trên instance MySQL tạm đã nạp `backupdata.sql`. Cả 12 ca tích hợp đạt. Đối chiếu riêng sau khi chạy cho thấy 5 đơn mới được duyệt khớp với 5 dòng log theo cả ba trường. |

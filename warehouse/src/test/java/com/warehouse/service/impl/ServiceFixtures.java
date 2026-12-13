@@ -14,6 +14,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -118,9 +119,13 @@ public final class ServiceFixtures {
     }
 
     public static OutboundOrderServiceImpl outboundService(Repos r) {
+        return outboundService(r, mock(ApplicationEventPublisher.class));
+    }
+
+    public static OutboundOrderServiceImpl outboundService(Repos r, ApplicationEventPublisher events) {
         StockLedger ledger = ledger(r);
         return new OutboundOrderServiceImpl(r.outboundOrders, r.outboundItems, r.products, r.shipments, actor(r),
-                new PickingPlanner(r.inventory, ledger, storage(r)), lock(), ledger);
+                new PickingPlanner(r.inventory, ledger, storage(r)), lock(), ledger, events);
     }
 
     public static ShipmentServiceImpl shipmentService(Repos r) {
