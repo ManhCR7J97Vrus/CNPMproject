@@ -14,7 +14,7 @@ BUG-02 và BUG-03 (mục 2). Chưa có lỗi nghiệp vụ nào trong 127 unit t
 
 | Trường | Nội dung |
 |---|---|
-| Trạng thái | Nghi vấn — chưa kiểm chứng. Lượt 4 (13/12) dừng ở `login("admin")` (BUG-03), trước khi tới `supplier`/`dispatcher`, nên chưa thấy được lỗi đăng nhập này hay thiếu API. Cần xử lý BUG-03 rồi chạy lại |
+| Trạng thái | Nghi vấn — chưa kiểm chứng. Lượt 4 dừng ở `login("admin")` (BUG-03), trước khi tới `supplier`/`dispatcher`, nên chưa thấy được lỗi đăng nhập này hay thiếu API. Cần xử lý BUG-03 rồi chạy lại |
 | Mức | Chặn demo (nếu xác nhận: cả 12 ca tích hợp không chạy được) |
 | Mốc mã | `8662d2c` (SHA bàn giao: chưa chốt) |
 | Ca liên quan | KT-03, 04, 10, 11, 16, 18, 20, 23, 27 (toàn bộ `WarehouseWorkflowTest`) |
@@ -31,7 +31,7 @@ BUG-02 và BUG-03 (mục 2). Chưa có lỗi nghiệp vụ nào trong 127 unit t
 
 | Trường | Nội dung |
 |---|---|
-| Trạng thái | Đã tái hiện (13/12/2026, SHA `79b6300`). Có cách chạy: đặt `SPRING_PROFILES_ACTIVE=dev`, lượt 4 nạp được context. Chỉ đóng khi README test ghi bắt buộc đặt profile |
+| Trạng thái | Đã tái hiện (SHA `79b6300`). Có cách chạy: đặt `SPRING_PROFILES_ACTIVE=dev`, lượt 4 nạp được context. Chỉ đóng khi README test ghi bắt buộc đặt profile |
 | Mức | Chặn demo (cả 12 ca tích hợp không chạy) |
 | Ca liên quan | Toàn bộ `WarehouseWorkflowTest` (KT-03, 04, 10, 11, 16, 18, 20, 23, 27) |
 | Môi trường | JDK 17.0.2, Maven 3.9.16, MySQL 8.4.13 (Docker, cổng 3307), schema `warehouse_test` nạp từ `backupdata.sql` |
@@ -47,7 +47,7 @@ BUG-02 và BUG-03 (mục 2). Chưa có lỗi nghiệp vụ nào trong 127 unit t
 
 | Trường | Nội dung |
 |---|---|
-| Trạng thái | Mở — đã tái hiện (13/12/2026 13:23, SHA `79b6300`) |
+| Trạng thái | Mở — đã tái hiện (SHA `79b6300`) |
 | Mức | Chặn demo (cả 12 ca tích hợp không được thực thi) |
 | Môi trường | JDK 17.0.2, Maven 3.9.16, MySQL 8.4.13, schema `warehouse_test` nạp từ dump (`DATABASE()` = `warehouse_test`), `SPRING_PROFILES_ACTIVE=dev`, `WAREHOUSE_MYSQL_TEST=true`, `WAREHOUSE_ADMIN_PASSWORD=KhoTest2026` |
 | Bước tái hiện | `mvn clean verify` trong `warehouse/` với các biến trên |
