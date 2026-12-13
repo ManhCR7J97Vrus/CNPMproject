@@ -89,6 +89,8 @@ Truy vấn trước và sau khi chạy đều thấy `admin` có sẵn, thiếu 
 
 ### Kết quả chạy 12 ca trên bản tạm
 
+[Bảng đối chiếu 12 ca với mã KT và TC](../test/mysql-workflows/retest-79b6300.md) ghi riêng từng bước hủy đơn đã đóng gói và các bước chưa chạy.
+
 **Hai lượt cuối đều có 11 ca đạt và 1 ngoại lệ.** Chỉ điều chỉnh `WarehouseWorkflowTest.java` trên bản xuất riêng của `79b6300`. Mỗi lượt dùng một MySQL 8.4.11 mới, chỉ lắng nghe trên `127.0.0.1`. Tạo 13 bảng và view theo cấu trúc trong Git, không nạp các dòng dữ liệu mẫu. Dùng profile `dev`, tắt Flyway và chạy riêng lớp test bằng lệnh Maven ở trên. Đã dừng MySQL và dọn các thư mục thử sau khi chạy.
 
 | Giờ chạy Maven ngày 13/12/2026 | Cổng MySQL | Điều chỉnh và kết quả |

@@ -11,6 +11,7 @@ Ngày đối chiếu 13/12/2026. Bản ứng dụng [`79b6300`](https://github.c
 | Chạy đúng phiên bản, chọn cổng, cấp tài khoản, xử lý lỗi | [Hướng dẫn triển khai](deployment-guide.md) |
 | Sao lưu MySQL, phục hồi thử vào đích độc lập và kiểm tra số dư | [Sao lưu và khôi phục](backup-restore.md) |
 | Đối chiếu SHA, môi trường, phép kiểm và kết quả còn thiếu | [Biên bản kiểm tra](verification.md) |
+| Tra mã KT, TC và kiểm tra từng bước hủy đơn đã đóng gói | [Bộ kiểm thử MySQL · 12 ca](../test/mysql-workflows/retest-79b6300.md) |
 
 ## Trạng thái bàn giao
 
