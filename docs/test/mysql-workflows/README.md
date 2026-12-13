@@ -12,7 +12,7 @@ Phạm vi: Test Plan, kịch bản, dữ liệu, báo cáo thực thi, sổ lỗ
 | [`regression-checklist.md`](regression-checklist.md) | Ca chạy lại trên bản cuối |
 | [`evidence/`](evidence/README.md) | Surefire, ảnh (`evidence/79b6300/`) |
 
-## Tình trạng (SHA `79b6300`, 13/12/2026)
+## Tình trạng (SHA `79b6300`)
 
 - Unit: 127/127 đạt. Tích hợp: 0/12 chạy được. Không đặt profile `dev`: lỗi Flyway (BUG-02). Đặt `dev`: `@BeforeAll` đăng nhập `admin` bị 401 (BUG-03).
 - BUG-01 (test gọi tài khoản/API không có trong mã) vẫn chỉ là nghi vấn, chưa kiểm chứng.
