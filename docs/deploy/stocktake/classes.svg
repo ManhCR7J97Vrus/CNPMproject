@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="620" viewBox="0 0 1240 620" font-family="Arial, sans-serif" fill="#13314c">
+<title>US19–20 | Các lớp nghiệp vụ kiểm kê dự kiến</title>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#47667d"/></marker></defs>
+<rect width="1240" height="620" fill="#f5f8fb"/>
+<text x="25" y="28" font-weight="bold" font-size="18">US19–20  /  Kiểm kê và duyệt điều chỉnh tồn</text>
+<g stroke="#47667d" stroke-width="2" fill="none">
+<path d="M275 99H335 M585 99H645 M895 99H955 M1080 148V240 M770 148V190H460V240 M585 290H933"/>
+<path d="M933 290l11 -6 11 6 -11 6Z" fill="#13314c"/>
+<path d="M645 512H275" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<path d="M770 462V393H1080V340" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+
+</g>
+<g transform="translate(25 48)"><rect width="250" height="100" rx="6" fill="white" stroke="#8099ab"/><rect width="250" height="34" fill="#203f60"/><text x="125" y="23" text-anchor="middle" font-size="17" font-weight="bold" fill="white">Product</text><text x="10" y="60" font-size="14">id · skuCode</text><text x="10" y="83" font-size="14"></text></g>
+<g transform="translate(335 48)"><rect width="250" height="100" rx="6" fill="white" stroke="#8099ab"/><rect width="250" height="34" fill="#203f60"/><text x="125" y="23" text-anchor="middle" font-size="17" font-weight="bold" fill="white">Batch</text><text x="10" y="60" font-size="14">id · batchNo</text><text x="10" y="83" font-size="14"></text></g>
+<g transform="translate(645 48)"><rect width="250" height="100" rx="6" fill="white" stroke="#8099ab"/><rect width="250" height="34" fill="#203f60"/><text x="125" y="23" text-anchor="middle" font-size="17" font-weight="bold" fill="white">Inventory</text><text x="10" y="60" font-size="14">qtyOnHand · qtyReserved</text><text x="10" y="83" font-size="14"></text></g>
+<g transform="translate(955 48)"><rect width="250" height="100" rx="6" fill="white" stroke="#8099ab"/><rect width="250" height="34" fill="#203f60"/><text x="125" y="23" text-anchor="middle" font-size="17" font-weight="bold" fill="white">Location</text><text x="10" y="60" font-size="14">id · code</text><text x="10" y="83" font-size="14"></text></g>
+<g transform="translate(335 240)"><rect width="250" height="100" rx="6" fill="white" stroke="#8099ab"/><rect width="250" height="34" fill="#116966"/><text x="125" y="23" text-anchor="middle" font-size="17" font-weight="bold" fill="white">StocktakeLine</text><text x="10" y="60" font-size="14">expectedQty · reservedQty</text><text x="10" y="83" font-size="14">countedQty · reason</text></g>
+<g transform="translate(955 240)"><rect width="250" height="100" rx="6" fill="white" stroke="#8099ab"/><rect width="250" height="34" fill="#116966"/><text x="125" y="23" text-anchor="middle" font-size="17" font-weight="bold" fill="white">Stocktake</text><text x="10" y="60" font-size="14">referenceNo · status</text><text x="10" y="83" font-size="14">snapshotAt · reviewedAt</text></g>
+<g transform="translate(25 462)"><rect width="250" height="100" rx="6" fill="white" stroke="#8099ab"/><rect width="250" height="34" fill="#203f60"/><text x="125" y="23" text-anchor="middle" font-size="17" font-weight="bold" fill="white">StockLedger</text><text x="10" y="60" font-size="14">adjust()</text><text x="10" y="83" font-size="14"></text></g>
+<g transform="translate(645 462)"><rect width="250" height="100" rx="6" fill="white" stroke="#8099ab"/><rect width="250" height="34" fill="#116966"/><text x="125" y="23" text-anchor="middle" font-size="17" font-weight="bold" fill="white">StocktakeServiceImpl</text><text x="10" y="60" font-size="14">createStocktake() · recordCount()</text><text x="10" y="83" font-size="14">approveAdjustment() · cancel()</text></g>
+<text x="280" y="90" font-size="14">1</text>
+<text x="305" y="90" font-size="14">0..*</text>
+<text x="590" y="90" font-size="14">1</text>
+<text x="615" y="90" font-size="14">0..*</text>
+<text x="899" y="90" font-size="14">0..*</text>
+<text x="942" y="90" font-size="14">1</text>
+<text x="1090" y="167" font-size="14">1</text>
+<text x="1090" y="230" font-size="14">0..*</text>
+<text x="780" y="167" font-size="14">1</text>
+<text x="470" y="229" font-size="14">0..*</text>
+<text x="596" y="280" font-size="14">1..*</text>
+<text x="912" y="280" font-size="14">1</text>
+<text x="700" y="280" font-size="14">dòng của phiếu</text>
+<text x="807" y="383" font-size="14">xử lý phiếu</text>
+<text x="360" y="501" font-size="14">ghi điều chỉnh</text>
+<text x="25" y="598" font-size="15">Xanh đậm · lớp hiện có      Xanh lục · lớp đề xuất      ◆ thành phần thuộc phiếu      Mũi tên nét đứt · phụ thuộc</text>
+</svg>
