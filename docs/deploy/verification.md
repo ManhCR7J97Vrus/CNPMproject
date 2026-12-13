@@ -4,13 +4,13 @@
 
 [Hồ sơ bàn giao](README.md) · [Các bước chạy](deployment-guide.md) · [Quy trình phục hồi](backup-restore.md)
 
-**Chạy JAR, sao lưu và phục hồi thử đều đạt** trên Windows với MySQL 8.4.11. Có một lỗi ở bước đăng nhập của bộ kiểm thử tích hợp. Chưa xác nhận chạy container, thao tác giao diện hay truy cập demo bên ngoài.
+**Chạy JAR, sao lưu và phục hồi thử đều đạt** trên Windows với MySQL 8.4.11. Bộ kiểm thử tích hợp gốc dừng ở bước chuẩn bị. Bản tạm đã điều chỉnh chạy đủ 12 ca, 11 đạt và 1 gặp ngoại lệ khi hủy đơn đã đóng gói. Chưa xác nhận chạy container, thao tác giao diện hay truy cập demo bên ngoài.
 
 ## 1. Mốc đối chiếu
 
 | Thành phần | Thông tin thực tế |
 |---|---|
-| Repo và bản kiểm tra | [ManhCR7J97Vrus/CNPMproject](https://github.com/ManhCR7J97Vrus/CNPMproject/commit/79b6300cd0f8acbf2d8a326b35639847e0b4a669), `origin/main` tại `79b6300cd0f8acbf2d8a326b35639847e0b4a669` |
+| Repo và bản kiểm tra | [ManhCR7J97Vrus/CNPMproject](https://github.com/ManhCR7J97Vrus/CNPMproject/commit/79b6300cd0f8acbf2d8a326b35639847e0b4a669), mốc `origin/main` khi tách nhánh là `79b6300cd0f8acbf2d8a326b35639847e0b4a669` |
 | Nhánh bàn giao | `feat/demo-release` tách từ SHA trên. Commit tài liệu có SHA riêng, không phải một bản build mới. |
 | Bản trên máy | `main` tại `a167aa02dbbb57ea66c435fc2ccc8ded37d57ddf` có thay đổi chưa commit. Chỉ sử dụng Git blob từ bản kiểm tra cho phần đối chiếu. |
 | Máy thực hiện | Windows x64, phiên bản hệ điều hành `10.0.26300`, PowerShell 7.7.0, Git 2.56.0.windows.2 |
@@ -79,13 +79,59 @@ Các đường dẫn API dưới đây có tiền tố `/api/v1`. Ứng dụng t
 
 Tài khoản STAFF mới `qa_backup_ha` đăng nhập được trước khi khóa. Sau khi khóa, cả đăng nhập lại và đọc tồn bằng token vừa cấp đều trả 401. Dùng trạng thái khóa của tài khoản này để phân biệt bản sao với dữ liệu mẫu ban đầu.
 
-### Lỗi khi bật 12 ca tích hợp
+### Bộ kiểm thử tích hợp gốc
 
 Lúc 08:17:50–08:18:07, chạy riêng `mvn -B -ntp -o -Dtest=WarehouseWorkflowTest test` với `WAREHOUSE_MYSQL_TEST=true` trên một MySQL tạm khác, cổng 49671. Nạp cùng dữ liệu mẫu và đặt tên quản trị `admin` cùng mật khẩu thử mới.
 
-**Không đạt ở bước chuẩn bị.** [WarehouseWorkflowTest.java](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) dòng 59 gọi đăng nhập `admin` trong `@BeforeAll`, mong đợi 200 nhưng nhận 401. Maven báo `BUILD FAILURE`. Chưa chạy được nội dung 12 ca, không cộng các ca này vào số đạt.
+**BUG-03. Đăng nhập thất bại ở bước chuẩn bị.** [WarehouseWorkflowTest.java](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) dòng 59 gọi đăng nhập `admin` trong `@BeforeAll`, mong đợi 200 nhưng nhận 401. Maven báo `BUILD FAILURE`. Chưa chạy được nội dung 12 ca, không cộng các ca này vào số đạt.
 
-Truy vấn trước và sau khi chạy đều thấy `admin` có sẵn, thiếu `supplier` và `dispatcher` mà bộ test cũng yêu cầu. [AccountBootstrap](../../warehouse/src/main/java/com/warehouse/service/impl/AccountBootstrap.java) bỏ qua tên đã tồn tại. Cần đối chiếu dữ liệu khởi tạo dành riêng cho bộ test trước khi chạy lại. Không thay đổi tài khoản có sẵn để làm cho test đạt.
+Truy vấn trước và sau khi chạy đều thấy `admin` có sẵn, thiếu `supplier` và `dispatcher` mà bộ test cũng yêu cầu. [AccountBootstrap](../../warehouse/src/main/java/com/warehouse/service/impl/AccountBootstrap.java) bỏ qua tên đã tồn tại. Ở lượt tiếp theo, dùng dữ liệu riêng trên MySQL tạm. Cả tám tên đăng nhập đều trả 200. Hai tên `supplier` và `dispatcher` chỉ được gán vai trò `CUSTOMER` để thử đăng nhập. Bộ gốc tiếp tục dừng ở dòng 67 vì tìm `code=NCC-DEMO`, trong khi API trả `code=SUP-11` và `licenseNo=NCC-DEMO`. Cả hai lượt đều chưa chạy thân của 12 ca.
+
+### Kết quả chạy 12 ca trên bản tạm
+
+**Hai lượt cuối đều có 11 ca đạt và 1 ngoại lệ.** Chỉ điều chỉnh `WarehouseWorkflowTest.java` trên bản xuất riêng của `79b6300`. Mỗi lượt dùng một MySQL 8.4.11 mới, chỉ lắng nghe trên `127.0.0.1`. Tạo 13 bảng và view theo cấu trúc trong Git, không nạp các dòng dữ liệu mẫu. Dùng profile `dev`, tắt Flyway và chạy riêng lớp test bằng lệnh Maven ở trên. Đã dừng MySQL và dọn các thư mục thử sau khi chạy.
+
+| Giờ chạy Maven ngày 13/12/2026 | Cổng MySQL | Điều chỉnh và kết quả |
+|---|---:|---|
+| 21:18:03–21:18:30 | 50999 | Tìm nhà cung cấp theo `licenseNo`. Cả 12 ca bắt đầu chạy nhưng đều nhận HTTP 400 khi tạo sản phẩm với `MAT` hoặc `THUONG`. |
+| 21:19:04–21:19:29 | 51369 | Sửa dữ liệu sản phẩm, ô kho và một số bước gọi API. 1 ca đạt, 11 ca không đạt. Các ca còn dùng chung mã lô, trong khi MySQL yêu cầu mã duy nhất. |
+| 21:20:48–21:21:14 | 52551 | Tạo mã lô riêng theo SKU, dùng các vai trò và luồng xử lý hiện có. 11 ca đạt, 1 ngoại lệ khi hủy đơn. |
+| 21:21:47–21:22:15 | 63726 | Lặp lại cùng bản test trên database mới. Kết quả giống lượt trước. Kiểm tra thêm trạng thái đơn và số dư sau ngoại lệ. |
+
+Hai lượt cuối dùng cùng bản test tạm có SHA-256 `a37fce15c6b0cfc08fca3246473a27c4b4a2f01ac740a2a04d6f4a4529c18341`. Maven Surefire ghi `Tests run: 12, Failures: 0, Errors: 1, Skipped: 0` và `BUILD FAILURE` ở mỗi lượt. Bản test tạm không được đưa lên Git. Chạy lại file gốc sẽ dùng các điều kiện chuẩn bị ban đầu.
+
+**Phạm vi đối chiếu.** Bản tạm giữ tên 12 phương thức nhưng thay đổi một số bước và tiêu chí theo API hiện có. Không cộng 11 ca này vào 127 ca đạt khi build. Chưa kiểm chứng quyền riêng của nhà cung cấp, điều phối xe theo lịch và hãng vận tải, luồng trả hàng sau giao hoặc xác nhận nhập và ghi sổ qua hai API riêng.
+
+| Ca | Nội dung thực sự kiểm tra trong hai lượt cuối | Kết quả mỗi lượt |
+|---|---|---|
+| 01 | Khóa tài khoản, từ chối token cũ và ngăn khách hàng truy cập phiếu nhập | Đạt |
+| 02 | Từ chối SKU trùng, kiểm tra liên kết nhà cung cấp và giữ phiếu cũ khi ngừng hợp tác | Đạt |
+| 03 | Xác nhận phiếu nhập chỉ tăng tồn một lần, xác nhận lại trả 409 | Đạt |
+| 04 | Ô thứ hai bị khóa khiến toàn bộ phiếu nhập không được ghi sổ | Đạt |
+| 05 | Ưu tiên hạn dùng hoặc thời điểm nhập, loại lô không hợp lệ, xem gợi ý không giữ hàng | Đạt |
+| 06 | Hai yêu cầu duyệt đồng thời không giữ vượt tồn, quản lý hủy đơn chưa lấy hàng và giải phóng số giữ | Đạt |
+| 07 | Lấy hàng, đóng gói, phân công tài xế và bàn giao chỉ trừ tồn một lần | Đạt |
+| 08 | Từ chối phân công sai vai trò, chuyến đang hoạt động bị tạo trùng và mã vận đơn trùng | Đạt |
+| 09 | Báo cáo đúng ranh giới ngày, chuyển ô nội bộ không làm đổi tổng tồn | Đạt |
+| 10 | Khách hàng chỉ xem được đơn thuộc tài khoản của mình | Đạt |
+| 11 | Kiểm tra số lượng, hạn dùng, mã lô và hàng hỏng trước khi xác nhận | Đạt |
+| 12 | Hủy đơn đã lấy hàng và đóng gói, kiểm tra số lượng giữ chỗ | Ngoại lệ, xem đối soát dưới đây |
+
+### Ca 12 · Hủy đơn đã đóng gói
+
+**Kết quả nghiệp vụ đã được xác nhận.** Đơn đã lấy hàng và đóng gói phải được giữ nguyên khi có yêu cầu hủy trực tiếp. Ở lần chạy cuối, quản lý gọi `POST /api/v1/outbound-orders/22/cancel`. Truy vấn sau lỗi cho thấy giao dịch đã hoàn tác, đơn không lưu lý do hủy và không có dòng nào vi phạm ràng buộc số lượng.
+
+| Chỉ tiêu | Trước khi hủy | Sau khi hủy |
+|---|---:|---:|
+| Trạng thái đơn | `PACKED` | `PACKED` |
+| Tồn thực | 10 | 10 |
+| Đã lấy | 8 | 8 |
+| Giữ trên dòng đơn | 8 | 8 |
+| Giữ trong tồn kho | 8 | 8 |
+
+Đơn đối chứng cũng yêu cầu 8 đơn vị nhưng chưa lấy hàng. Sau khi hủy, trạng thái là `CANCELLED`, tồn thực vẫn là 10 và số giữ về 0.
+
+**Kết quả kỹ thuật vẫn là ngoại lệ.** Trong bản tạm, `pickedCancellationCannotConsumeReservedStock` kỳ vọng HTTP 200 và `CANCELLED`. Kỳ vọng này chưa phản ánh quy tắc vừa xác nhận. [Hàm hủy đơn](../../warehouse/src/main/java/com/warehouse/service/impl/OutboundOrderServiceImpl.java) đặt `qty_reserved` về 0 khi `qty_picked` vẫn là 8. MySQL chặn cập nhật theo [ràng buộc trong schema](../../backupdata.sql) `ck_outitem_qty` (`qty_picked <= qty_reserved`). MockMvc ghi `ServletException` do `JpaSystemException`. Chưa quan sát được phản hồi HTTP từ chối có kiểm soát. Vì vậy ca này vẫn được tính là 1 lỗi thực thi trong báo cáo Maven.
 
 ## 4. Sao lưu và khôi phục trên hai máy chủ MySQL tạm
 
@@ -117,7 +163,7 @@ Lượt `test-8b707095` từ 08:16:53 đến 08:17:38 ngày 13/12/2026. Cả hai
 | Hạng mục | Cần bổ sung |
 |---|---|
 | Docker trên máy sạch | Phiên bản Engine, image ID, build, trạng thái healthy, mount và dữ liệu sau khi khởi động lại cùng volume. Chạy lại quy trình sao lưu bằng container. |
-| Kiểm thử | Xử lý điều kiện đăng nhập của 12 ca tích hợp. Thử giao diện trong trình duyệt theo [bộ hồi quy](../test/ui/regression.md). |
+| Kiểm thử | Đồng bộ dữ liệu và phạm vi bộ test gốc. Thống nhất phản hồi API khi chặn hủy đơn đã đóng gói rồi kiểm tra lại ca 12. Thử giao diện trong trình duyệt theo [bộ hồi quy](../test/ui/regression.md). |
 | Demo bên ngoài | Chưa có URL hoặc xác nhận từ người chấm. Chỉ ghi đạt sau khi người chấm mở được URL, đăng nhập bằng tài khoản riêng và kiểm tra đúng quyền. Ghi SHA, thời điểm và hạn thu hồi. |
 
 Khi chuyển lỗi, ghi các bước tái hiện và kết quả đã che thông tin nhạy cảm vào [phiếu chuyển lỗi](../test/ui/bug-handoff.md).
