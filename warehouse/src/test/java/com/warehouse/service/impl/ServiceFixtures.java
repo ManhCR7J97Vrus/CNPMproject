@@ -156,6 +156,6 @@ public final class ServiceFixtures {
     }
 
     private static StockLedger ledger(Repos r) {
-        return new StockLedger(r.inventory, r.movements, storage(r), clock());
+        return new StockLedger(r.inventory, r.movements, storage(r), clock(), mock(StocktakeGuard.class));
     }
 }

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1911" width="1600" height="1911" font-family="Arial, sans-serif" role="img" aria-labelledby="title desc"><title id="title">Sơ đồ Use Case tổng quan</title><desc id="desc">Nhóm 19. Hệ thống quản lý kho trung chuyển. Sơ đồ theo yêu cầu nghiệp vụ. Đường liền nối tác nhân với chức năng tham gia.</desc>
+<rect x="0" y="0" width="1600" height="1911" rx="0" fill="white" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="1600" height="9" rx="0" fill="#006f69" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="403" height="9" rx="0" fill="#122c47" stroke="none" stroke-width="0"/>
+<text x="54" y="55" text-anchor="start" font-size="22" font-weight="700" fill="#006f69" letter-spacing="1.8">NHÓM 19</text>
+<path d="M203 35L203 59" fill="none" stroke="#b5c9d5" stroke-width="2"/>
+<text x="229" y="55" text-anchor="start" font-size="19" font-weight="700" fill="#425c76" letter-spacing="1.6">UML   /   USE CASE DIAGRAM</text>
+<text x="1546" y="56" text-anchor="end" font-size="20" font-weight="700" fill="#2159a6" letter-spacing="1.5">TỔNG QUAN     /     01</text>
+<text x="52" y="119" text-anchor="start" font-size="48" font-weight="700" fill="#122c47" letter-spacing="-0.65">Sơ đồ Use Case tổng quan</text>
+<text x="1546" y="118" text-anchor="end" font-size="24" font-weight="400" fill="#425c76" letter-spacing="0">10 nhóm chức năng</text>
+<path d="M54 148L1546 148" fill="none" stroke="#c9d7e4" stroke-width="2"/>
+<rect x="397" y="175" width="806" height="1593" rx="0" fill="#fbfdff" stroke="#2d4e6b" stroke-width="2.5"/>
+<rect x="397" y="175" width="806" height="44" rx="0" fill="#122c47" stroke="none" stroke-width="0"/>
+<text x="800" y="205" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff" letter-spacing="1.3">HỆ THỐNG QUẢN LÝ KHO TRUNG CHUYỂN</text>
+<g data-association="2 F03"><title>Quản lý kho — F03</title><path d="M178 904 C251 848.6 389.5 515.9 510.5 477.5" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="3 F03"><title>Nhân viên kho — F03</title><path d="M1422 1011 C1349 941.3 1217.0 523.2 1096.0 475.0" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="2 F02"><title>Quản lý kho — F02</title><path d="M178 904 C251 866.8 364.3 643.7 485.3 618.0" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="3 F02"><title>Nhân viên kho — F02</title><path d="M1422 1011 C1349 960.5 1227.9 657.8 1106.9 622.9" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="2 F04"><title>Quản lý kho — F04</title><path d="M178 904 C280 885.8 382.3 776.6 478.3 764.0" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="3 F04"><title>Nhân viên kho — F04</title><path d="M1422 1011 C1349 979.5 1238.3 790.7 1117.3 768.9" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="2 F08"><title>Quản lý kho — F08</title><path d="M178 904 C280 904.8 380.0 909.5 476.0 910.0" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="3 F08"><title>Nhân viên kho — F08</title><path d="M1422 1011 C1320 998.5 1218.9 923.5 1122.9 914.9" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="2 F09"><title>Quản lý kho — F09</title><path d="M178 904 C280 923.8 382.3 1042.3 478.3 1056.0" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="3 F09"><title>Nhân viên kho — F09</title><path d="M1422 1011 C1320 1017.5 1219.8 1056.4 1123.8 1060.9" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="2 F06"><title>Quản lý kho — F06</title><path d="M178 904 C251 942.7 364.3 1175.2 485.3 1202.0" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="3 F06"><title>Nhân viên kho — F06</title><path d="M1422 1011 C1349 1036.5 1241.1 1189.3 1120.1 1206.9" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="2 F05"><title>Quản lý kho — F05</title><path d="M178 904 C251 961.0 389.5 1303.0 510.5 1342.5" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="3 F05"><title>Nhân viên kho — F05</title><path d="M1422 1011 C1349 1055.4 1232.7 1322.1 1111.7 1352.9" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="2 F10"><title>Quản lý kho — F10</title><path d="M178 904 C251 980.9 389.5 1442.3 510.5 1495.5" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="3 F07"><title>Nhân viên kho — F07</title><path d="M1422 1011 C1349 1093.9 1210.5 1591.1 1089.5 1648.5" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="0 F01"><title>Quản trị hệ thống — F01</title><path d="M178 277 C280 279.6 380.0 295.5 476.0 297.3" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="1 F01"><title>Người dùng — F01</title><path d="M1422 283 C1320 284.9 1220.0 296.3 1124.0 297.6" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="6 F03"><title>Nhà cung cấp — F03</title><path d="M178 502 C280 491.9 414.5 431.5 510.5 424.5" stroke="#a64d10" stroke-width="2.45" fill="none"/></g>
+<g data-association="4 F05"><title>Khách hàng — F05</title><path d="M178 1417 C280 1414.2 414.5 1397.4 510.5 1395.5" stroke="white" stroke-width="8" fill="none"/><path d="M178 1417 C280 1414.2 414.5 1397.4 510.5 1395.5" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="4 F10"><title>Khách hàng — F10</title><path d="M178 1417 C280 1434.1 414.5 1536.7 510.5 1548.5" stroke="white" stroke-width="8" fill="none"/><path d="M178 1417 C280 1434.1 414.5 1536.7 510.5 1548.5" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="7 F07"><title>Đơn vị vận chuyển — F07</title><path d="M178 1661 C280 1662.8 380.0 1673.4 476.0 1674.7" stroke="#a64d10" stroke-width="2.45" fill="none"/></g>
+<g data-association="5 F07"><title>Tài xế — F07</title><path d="M1422 1661 C1320 1666.3 1185.5 1697.9 1089.5 1701.5" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g id="actor-0-0" transform="translate(143,283)"><title>Quản trị hệ thống</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Quản trị hệ thống</text></g>
+<g id="actor-0-1" transform="translate(1457,289)"><title>Người dùng</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Người dùng</text></g>
+<g id="actor-0-6" transform="translate(143,508)"><title>Nhà cung cấp</title><g stroke="#a64d10" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#fff1d9"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#a64d10" letter-spacing="0">Nhà cung cấp</text><text x="0" y="114" text-anchor="middle" font-size="20" font-weight="400" fill="#a64d10" letter-spacing="0">«đề xuất»</text></g>
+<g id="actor-0-2" transform="translate(143,910)"><title>Quản lý kho</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Quản lý kho</text></g>
+<g id="actor-0-3" transform="translate(1457,1017)"><title>Nhân viên kho</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Nhân viên kho</text></g>
+<g id="actor-0-4" transform="translate(143,1423)"><title>Khách hàng</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Khách hàng</text></g>
+<g id="actor-0-7" transform="translate(143,1667)"><title>Đơn vị vận chuyển</title><g stroke="#a64d10" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#fff1d9"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#a64d10" letter-spacing="0">Đơn vị vận chuyển</text><text x="0" y="114" text-anchor="middle" font-size="20" font-weight="400" fill="#a64d10" letter-spacing="0">«đề xuất»</text></g>
+<g id="actor-0-5" transform="translate(1457,1667)"><title>Tài xế</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Tài xế</text></g>
+<g id="F01"><ellipse cx="800" cy="298" rx="324" ry="59" fill="#edf4ff" stroke="#2159a6" stroke-width="2.6"/>
+<text x="800" y="287" text-anchor="middle" font-size="19" font-weight="700" fill="#2159a6" letter-spacing="1.1">F01</text>
+<text x="800" y="321" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Quản trị tài khoản và phân quyền</text>
+</g>
+<g id="F03"><ellipse cx="800" cy="451" rx="324" ry="59" fill="#edf4ff" stroke="#2159a6" stroke-width="2.6"/>
+<text x="800" y="440" text-anchor="middle" font-size="19" font-weight="700" fill="#2159a6" letter-spacing="1.1">F03</text>
+<text x="800" y="474" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Quản lý nhập kho</text>
+</g>
+<g id="F02"><ellipse cx="800" cy="604" rx="324" ry="59" fill="#edf4ff" stroke="#2159a6" stroke-width="2.6"/>
+<text x="800" y="593" text-anchor="middle" font-size="19" font-weight="700" fill="#2159a6" letter-spacing="1.1">F02</text>
+<text x="800" y="627" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Quản lý danh mục và quy tắc hàng hóa</text>
+</g>
+<g id="F04"><ellipse cx="800" cy="757" rx="324" ry="59" fill="#edf4ff" stroke="#2159a6" stroke-width="2.6"/>
+<text x="800" y="746" text-anchor="middle" font-size="19" font-weight="700" fill="#2159a6" letter-spacing="1.1">F04</text>
+<text x="800" y="780" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Quản lý vị trí và di chuyển lô</text>
+</g>
+<g id="F08"><ellipse cx="800" cy="910" rx="324" ry="59" fill="#edf4ff" stroke="#2159a6" stroke-width="2.6"/>
+<text x="800" y="899" text-anchor="middle" font-size="19" font-weight="700" fill="#2159a6" letter-spacing="1.1">F08</text>
+<text x="800" y="933" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Kiểm kê và điều chỉnh tồn</text>
+</g>
+<g id="F09"><ellipse cx="800" cy="1063" rx="324" ry="59" fill="#edf4ff" stroke="#2159a6" stroke-width="2.6"/>
+<text x="800" y="1052" text-anchor="middle" font-size="19" font-weight="700" fill="#2159a6" letter-spacing="1.1">F09</text>
+<text x="800" y="1086" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Tra cứu tồn, cảnh báo và báo cáo</text>
+</g>
+<g id="F06"><ellipse cx="800" cy="1216" rx="324" ry="59" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="1205" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">F06</text>
+<text x="800" y="1239" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Lấy hàng, đóng gói và lập phiếu xuất</text>
+</g>
+<g id="F05"><ellipse cx="800" cy="1369" rx="324" ry="59" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="1358" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">F05</text>
+<text x="800" y="1392" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Yêu cầu gửi hàng và duyệt xuất</text>
+</g>
+<g id="F10"><ellipse cx="800" cy="1522" rx="324" ry="59" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="1511" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">F10</text>
+<text x="800" y="1545" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Theo dõi đơn và xử lý khiếu nại</text>
+</g>
+<g id="F07"><ellipse cx="800" cy="1675" rx="324" ry="59" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="1664" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">F07</text>
+<text x="800" y="1698" text-anchor="middle" font-size="26" font-weight="700" fill="#122c47" letter-spacing="0">Điều phối vận chuyển và bàn giao</text>
+</g>
+<path d="M54 1821L1546 1821" fill="none" stroke="#c9d7e4" stroke-width="2"/>
+<text x="54" y="1859" text-anchor="start" font-size="22" font-weight="700" fill="#425c76" letter-spacing="0">Theo yêu cầu nghiệp vụ  ·  F01–F10</text>
+<text x="1546" y="1859" text-anchor="end" font-size="21" font-weight="400" fill="#425c76" letter-spacing="0">Người dùng là tác nhân chung. Nhân viên kho gồm nhân viên nhập và xuất kho.</text>
+</svg>

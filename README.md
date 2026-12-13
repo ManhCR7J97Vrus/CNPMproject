@@ -154,3 +154,8 @@ Chạy thủ công cần JDK 17, Maven 3.8+ và MySQL 8. Tạo database trống 
 ---
 
 📚 Đồ án môn Công nghệ phần mềm — Đại học Bách khoa Hà Nội (HUST)
+
+
+## Tài liệu thiết kế kiểm kê và đối soát
+
+Xem [hồ sơ của Nguyễn Xuân Thành](docs/database/README.md) để tra ERD, đề xuất dữ liệu và API kiểm kê, ảnh giao diện và biên bản thử nghiệm. Hai bảng kiểm kê và giao diện trong ảnh thuộc bản thiết kế hoặc bản phát triển cục bộ, đang chờ tích hợp backend và mã nguồn.
