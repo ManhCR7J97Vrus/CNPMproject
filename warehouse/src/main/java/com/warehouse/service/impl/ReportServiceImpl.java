@@ -43,6 +43,7 @@ public class ReportServiceImpl implements ReportService {
         require(request.to().isBefore(LocalDate.of(9999, 12, 31)),
                 "to", "Ngày kết thúc nằm ngoài phạm vi báo cáo");
         LocalDateTime start = request.from().atStartOfDay();
+        // Lấy đến trước 0 giờ hôm sau để tính cả các giao dịch có phần lẻ giây ở cuối ngày.
         LocalDateTime endExclusive = request.to().plusDays(1).atStartOfDay();
         String warehouse = optional(request.warehouseName());
         String sku = optional(request.sku());
@@ -57,6 +58,8 @@ public class ReportServiceImpl implements ReportService {
             if (!from && !to) {
                 continue;
             }
+            // Chuyển giữa hai ô trong phạm vi báo cáo có tác động ròng bằng 0.
+            // Nếu chỉ một ô thuộc phạm vi, kho nhận cộng hàng và kho gửi trừ hàng.
             BigDecimal signed = movement.getChangeQty().abs()
                     .multiply(BigDecimal.valueOf((to ? 1 : 0) - (from ? 1 : 0)));
             Totals row = totals.computeIfAbsent(product.getId(), ignored -> new Totals(product));
