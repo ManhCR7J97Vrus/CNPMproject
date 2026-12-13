@@ -165,6 +165,7 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
     }
 
     private void applyPlan(OutboundOrder order, List<OutboundItem> demands) {
+        // Tồn kho có thể đã thay đổi từ lúc xem gợi ý, nên cần tính lại khi khóa các dòng tồn.
         PickingPlanner.Plan plan = planner.planForUpdate(demands);
         if (!plan.shortages().isEmpty()) {
             String missing = plan.shortages().stream()
@@ -180,6 +181,7 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
             for (var reservation : byLine.get(demand.getId())) {
                 Inventory row = ledger.rowForUpdate(reservation.row().getId());
                 ledger.reserve(row, reservation.quantity(), order.getOrderNo(), user);
+                // Mỗi dòng chỉ gắn với một lô tại một ô. Giữ ID dòng gốc cho phần phân bổ đầu tiên.
                 OutboundItem line = first ? demand : newItem(order, demand.getProduct(), reservation.quantity());
                 line.setStorageCondition(demand.getStorageCondition());
                 line.setQtyRequested(reservation.quantity());
