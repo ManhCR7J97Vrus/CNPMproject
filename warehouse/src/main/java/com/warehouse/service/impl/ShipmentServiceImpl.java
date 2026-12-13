@@ -50,6 +50,7 @@ public class ShipmentServiceImpl implements ShipmentService {
     public ShipmentResponse getShipment(Long id, Principal principal) {
         User user = account.require(principal);
         Shipment shipment = find(id);
+        // Dùng NOT_FOUND để tránh tiết lộ chuyến của tài xế khác qua ID.
         if (user.getRole() == Role.DRIVER && (shipment.getDriver() == null || !user.getId().equals(shipment.getDriver().getId()))) {
             throw new AppException(ErrorCode.NOT_FOUND, "Không tìm thấy chuyến");
         }
@@ -69,6 +70,7 @@ public class ShipmentServiceImpl implements ShipmentService {
                 .filter(user -> user.isActive() && user.getRole() == Role.DRIVER)
                 .orElseThrow(() -> new AppException(ErrorCode.VALIDATION_ERROR, "driverUserId",
                         "Tài khoản tài xế không tồn tại hoặc không hoạt động"));
+        // Chỉ xét chuyến mới nhất vì chuyến bị từ chối trước đó có thể đã được thay thế.
         Shipment previous = shipments.findFirstByOutboundOrderIdOrderByIdDesc(order.getId()).orElse(null);
         state(previous == null || previous.getStatus() == ShipmentStatus.LATE || previous.getStatus() == ShipmentStatus.REFUSED,
                 "Đơn đã có chuyến đang hoạt động");
