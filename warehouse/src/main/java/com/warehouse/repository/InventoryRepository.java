@@ -14,6 +14,9 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface InventoryRepository extends JpaRepository<Inventory, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Inventory> findByLocationIdOrderById(Long locationId);
+
     boolean existsByLocationId(Long locationId);
     List<Inventory> findByQtyOnHandGreaterThan(BigDecimal quantity);
     List<Inventory> findByLocationIdInOrderById(java.util.Collection<Long> locationIds);
