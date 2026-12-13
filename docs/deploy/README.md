@@ -46,3 +46,8 @@ Sơ đồ thể hiện cấu hình mặc định của [Compose](../../compose.y
 2. Sau khi được phép, chạy các ca cơ bản và [bộ hồi quy giao diện](../test/ui/regression.md). Ghi lỗi theo [mẫu chuyển lỗi](../test/ui/bug-handoff.md).
 3. Đính kèm bằng chứng đã che thông tin nhạy cảm. Giữ dump, tệp cấu hình cá nhân và thông tin đăng nhập ngoài kho Git.
 4. Chỉ xác nhận từng hạng mục có kết quả thực tế. Ghi riêng những phần phụ thuộc vào thay đổi schema hoặc quyền truy cập demo.
+
+
+## Hồ sơ bổ sung của Nguyễn Hữu Phương
+
+[Hướng dẫn, sơ đồ và biên bản cài mới](phuong/README.md) được ghi nhận theo snapshot 43a1bc4. Phần bổ sung gồm tài liệu và ảnh, chưa thử sao lưu hoặc khôi phục trong đợt này.
