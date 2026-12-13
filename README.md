@@ -156,6 +156,10 @@ Chạy thủ công cần JDK 17, Maven 3.8+ và MySQL 8. Tạo database trống 
 📚 Đồ án môn Công nghệ phần mềm — Đại học Bách khoa Hà Nội (HUST)
 
 
+## Tài liệu triển khai và bàn giao
+
+Xem [hồ sơ triển khai](docs/deploy/README.md) để tra hướng dẫn chạy trên máy sạch, quy trình sao lưu/khôi phục thử và biên bản xác minh. Các bước dựng môi trường hoặc thử phục hồi chỉ thực hiện trên môi trường riêng đã được phê duyệt; không áp dụng trực tiếp lên database đang sử dụng.
+
 ## Tài liệu thiết kế kiểm kê và đối soát
 
 Xem [hồ sơ của Nguyễn Xuân Thành](docs/database/README.md) để tra ERD, đề xuất dữ liệu và API kiểm kê, ảnh giao diện và biên bản thử nghiệm. Hai bảng kiểm kê và giao diện trong ảnh thuộc bản thiết kế hoặc bản phát triển cục bộ, đang chờ tích hợp backend và mã nguồn.
