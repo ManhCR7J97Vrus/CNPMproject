@@ -23,6 +23,7 @@ class StockLedger {
     private final InventoryMovementRepository movements;
     private final StorageRules storage;
     private final Clock clock;
+    private final StocktakeGuard stocktakes;
 
     LocalDate today() {
         return LocalDate.now(clock);
@@ -59,6 +60,7 @@ class StockLedger {
     }
 
     void reserve(Inventory row, BigDecimal qty, String reference, User user) {
+        stocktakes.checkWrite(row.getLocation());
         if (qty.compareTo(available(row)) > 0) {
             throw new AppException(ErrorCode.INSUFFICIENT_STOCK);
         }
@@ -69,6 +71,7 @@ class StockLedger {
     }
 
     void release(Inventory row, BigDecimal qty, String reference, User user) {
+        stocktakes.checkWrite(row.getLocation());
         state(row.getQtyReserved().compareTo(qty) >= 0, "Số giữ của dòng tồn không còn khớp");
         row.setQtyReserved(row.getQtyReserved().subtract(qty));
         row.setUpdatedAt(now());
@@ -78,6 +81,7 @@ class StockLedger {
 
     void putAway(Batch batch, Location location, boolean quarantine, BigDecimal qty,
             MovementType type, String reference, User user, String reason) {
+        stocktakes.checkWrite(location);
         checkDestination(batch, location, quarantine);
         if (batch.getReceivedAt() == null) {
             batch.setReceivedAt(now());
@@ -109,6 +113,8 @@ class StockLedger {
             throw new UnsupportedOperationException("Database hiện tại không có dữ liệu phân biệt ô cách ly");
         }
         state(!from.getLocation().getId().equals(to.getId()), "Ô nguồn và ô đích phải khác nhau");
+        stocktakes.checkWrite(from.getLocation());
+        stocktakes.checkWrite(to);
         state(from.getLocation().isActive() && !from.getLocation().isLocked() && !from.getLocation().isQuarantine(),
                 "Ô nguồn không còn được sử dụng để chuyển hàng");
         BigDecimal limit = quarantine ? unreserved(from) : available(from);
