@@ -4,14 +4,14 @@
 
 [Hồ sơ bàn giao](README.md) · [Các bước chạy](deployment-guide.md) · [Quy trình phục hồi](backup-restore.md)
 
-**Chạy JAR, sao lưu và phục hồi thử đều đạt** trên Windows với MySQL 8.4.11. Bộ kiểm thử tích hợp gốc dừng ở bước chuẩn bị. Bản tạm đã điều chỉnh chạy đủ 12 ca, 11 đạt và 1 gặp ngoại lệ khi hủy đơn đã đóng gói. Chưa xác nhận chạy container, thao tác giao diện hay truy cập demo bên ngoài.
+**139/139 ca đạt ở [`0504662`](https://github.com/ManhCR7J97Vrus/CNPMproject/commit/05046628124f1889639c362faa348b6b272abb06)** trên Windows với MySQL 8.4.11. Cả hai lượt liên tiếp đều chạy đủ 127 ca đơn vị và 12 ca tích hợp. JAR, sao lưu và khôi phục thử đã được kiểm tra trên bản ứng dụng `79b6300`. Chưa xác nhận chạy container, thao tác giao diện hay truy cập demo bên ngoài.
 
 ## 1. Mốc đối chiếu
 
 | Thành phần | Thông tin thực tế |
 |---|---|
 | Repo và bản kiểm tra | [ManhCR7J97Vrus/CNPMproject](https://github.com/ManhCR7J97Vrus/CNPMproject/commit/79b6300cd0f8acbf2d8a326b35639847e0b4a669), mốc `origin/main` khi tách nhánh là `79b6300cd0f8acbf2d8a326b35639847e0b4a669` |
-| Nhánh bàn giao | `feat/demo-release` tách từ SHA trên. Commit tài liệu có SHA riêng, không phải một bản build mới. |
+| Nhánh bàn giao | `feat/demo-release`. So với `79b6300`, thay đổi duy nhất trong `warehouse/` ở `05046628124f1889639c362faa348b6b272abb06` là `WarehouseWorkflowTest.java`. |
 | Bản trên máy | `main` tại `a167aa02dbbb57ea66c435fc2ccc8ded37d57ddf` có thay đổi chưa commit. Chỉ sử dụng Git blob từ bản kiểm tra cho phần đối chiếu. |
 | Máy thực hiện | Windows x64, phiên bản hệ điều hành `10.0.26300`, PowerShell 7.7.0, Git 2.56.0.windows.2 |
 | Công cụ | Docker Compose CLI độc lập v2.39.4, Amazon Corretto 17.0.21, Maven 3.9.11, MySQL Community Server và công cụ dòng lệnh 8.4.11. Dùng đường dẫn riêng cho bộ công cụ. |
@@ -79,19 +79,31 @@ Các đường dẫn API dưới đây có tiền tố `/api/v1`. Ứng dụng t
 
 Tài khoản STAFF mới `qa_backup_ha` đăng nhập được trước khi khóa. Sau khi khóa, cả đăng nhập lại và đọc tồn bằng token vừa cấp đều trả 401. Dùng trạng thái khóa của tài khoản này để phân biệt bản sao với dữ liệu mẫu ban đầu.
 
-### Bộ kiểm thử tích hợp gốc
+### Kết quả hiện tại · 0504662
+
+Đã đối chiếu SHA-256 của [file test](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) trong Git với file dùng để chạy Maven. Cả hai đều là `f7338347d2928f6c2e94bb95e5819956ab064d1dba6f977305126c1e52e13648`. Bật `WAREHOUSE_MYSQL_TEST=true` và chạy `mvn -B -ntp -o test` với kho phụ thuộc đã chuẩn bị. Xem [điều kiện chạy](deployment-guide.md) và [bảng đối chiếu 12 ca với mã KT và TC](../test/mysql-workflows/retest-79b6300.md).
+
+| Giờ Việt Nam ngày 13/12/2026 | Cổng MySQL tạm | Kết quả |
+|---|---:|---|
+| 21:43:46–21:44:18 | 54716 | Dữ liệu mẫu có sẵn `admin`. 12/12 ca tích hợp đạt. Tên đăng nhập, mật khẩu đã băm và trạng thái của 14 tài khoản ban đầu giữ nguyên. |
+| 21:44:50–21:45:15 | 54758 | Schema có bảng và view, ban đầu không có dữ liệu. 139/139 ca đạt. |
+| 21:45:15–21:45:40 | 54758 | Chạy lại trên cùng schema, giữ dữ liệu của lượt trước. 139/139 ca đạt. |
+
+Hai lượt trên cổng 54758 đều báo `Tests run: 139, Failures: 0, Errors: 0, Skipped: 0` và `BUILD SUCCESS`. Trước lượt đầu, phép thử với tên schema ngoài danh sách cho phép đã bị chặn trước khi tạo tài khoản. Đã dừng MySQL tạm và dọn thư mục thử.
+
+**KT-23 kiểm tra hoàn tác.** Khi hủy trực tiếp đơn đã đóng gói, test yêu cầu nguyên nhân gốc là `SQLException` có tên ràng buộc `ck_outitem_qty` và so sánh lại đơn, tồn, lịch sử biến động. Cả đơn 22 và 31 vẫn ở `PACKED`, tồn thực 10, đã lấy 8 và giữ 8. Hành vi ứng dụng chưa thay đổi. Thông báo từ chối cho người dùng và hai bước trả hàng, duyệt hủy lại chưa được kiểm chứng.
+
+### Lịch sử · Bộ kiểm thử gốc tại 79b6300
 
 Lúc 08:17:50–08:18:07, chạy riêng `mvn -B -ntp -o -Dtest=WarehouseWorkflowTest test` với `WAREHOUSE_MYSQL_TEST=true` trên một MySQL tạm khác, cổng 49671. Nạp cùng dữ liệu mẫu và đặt tên quản trị `admin` cùng mật khẩu thử mới.
 
-**BUG-03. Đăng nhập thất bại ở bước chuẩn bị.** [WarehouseWorkflowTest.java](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) dòng 59 gọi đăng nhập `admin` trong `@BeforeAll`, mong đợi 200 nhưng nhận 401. Maven báo `BUILD FAILURE`. Chưa chạy được nội dung 12 ca, không cộng các ca này vào số đạt.
+**BUG-03. Đăng nhập thất bại ở bước chuẩn bị.** [WarehouseWorkflowTest.java tại 79b6300](https://github.com/ManhCR7J97Vrus/CNPMproject/blob/79b6300cd0f8acbf2d8a326b35639847e0b4a669/warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) dòng 59 gọi đăng nhập `admin` trong `@BeforeAll`, mong đợi 200 nhưng nhận 401. Maven báo `BUILD FAILURE`. Chưa chạy được nội dung 12 ca, không cộng các ca này vào số đạt.
 
 Truy vấn trước và sau khi chạy đều thấy `admin` có sẵn, thiếu `supplier` và `dispatcher` mà bộ test cũng yêu cầu. [AccountBootstrap](../../warehouse/src/main/java/com/warehouse/service/impl/AccountBootstrap.java) bỏ qua tên đã tồn tại. Ở lượt tiếp theo, dùng dữ liệu riêng trên MySQL tạm. Cả tám tên đăng nhập đều trả 200. Hai tên `supplier` và `dispatcher` chỉ được gán vai trò `CUSTOMER` để thử đăng nhập. Bộ gốc tiếp tục dừng ở dòng 67 vì tìm `code=NCC-DEMO`, trong khi API trả `code=SUP-11` và `licenseNo=NCC-DEMO`. Cả hai lượt đều chưa chạy thân của 12 ca.
 
-### Kết quả chạy 12 ca trên bản tạm
+### Lịch sử · Các bản thử trước 0504662
 
-[Bảng đối chiếu 12 ca với mã KT và TC](../test/mysql-workflows/retest-79b6300.md) ghi riêng từng bước hủy đơn đã đóng gói và các bước chưa chạy.
-
-**Hai lượt cuối đều có 11 ca đạt và 1 ngoại lệ.** Chỉ điều chỉnh `WarehouseWorkflowTest.java` trên bản xuất riêng của `79b6300`. Mỗi lượt dùng một MySQL 8.4.11 mới, chỉ lắng nghe trên `127.0.0.1`. Tạo 13 bảng và view theo cấu trúc trong Git, không nạp các dòng dữ liệu mẫu. Dùng profile `dev`, tắt Flyway và chạy riêng lớp test bằng lệnh Maven ở trên. Đã dừng MySQL và dọn các thư mục thử sau khi chạy.
+**Hai lượt cuối của bản tạm có 11 ca đạt và 1 ngoại lệ.** Chỉ điều chỉnh `WarehouseWorkflowTest.java` trên bản xuất riêng của `79b6300`. Mỗi lượt dùng một MySQL 8.4.11 mới, chỉ lắng nghe trên `127.0.0.1`. Tạo 13 bảng và view theo cấu trúc trong Git, không nạp các dòng dữ liệu mẫu. Dùng profile `dev`, tắt Flyway và chạy riêng lớp test bằng lệnh Maven ở trên. Đã dừng MySQL và dọn các thư mục thử sau khi chạy.
 
 | Giờ chạy Maven ngày 13/12/2026 | Cổng MySQL | Điều chỉnh và kết quả |
 |---|---:|---|
@@ -100,28 +112,13 @@ Truy vấn trước và sau khi chạy đều thấy `admin` có sẵn, thiếu 
 | 21:20:48–21:21:14 | 52551 | Tạo mã lô riêng theo SKU, dùng các vai trò và luồng xử lý hiện có. 11 ca đạt, 1 ngoại lệ khi hủy đơn. |
 | 21:21:47–21:22:15 | 63726 | Lặp lại cùng bản test trên database mới. Kết quả giống lượt trước. Kiểm tra thêm trạng thái đơn và số dư sau ngoại lệ. |
 
-Hai lượt cuối dùng cùng bản test tạm có SHA-256 `a37fce15c6b0cfc08fca3246473a27c4b4a2f01ac740a2a04d6f4a4529c18341`. Maven Surefire ghi `Tests run: 12, Failures: 0, Errors: 1, Skipped: 0` và `BUILD FAILURE` ở mỗi lượt. Bản test tạm không được đưa lên Git. Chạy lại file gốc sẽ dùng các điều kiện chuẩn bị ban đầu.
+Hai lượt cuối dùng cùng bản test tạm có SHA-256 `a37fce15c6b0cfc08fca3246473a27c4b4a2f01ac740a2a04d6f4a4529c18341`. Maven Surefire ghi `Tests run: 12, Failures: 0, Errors: 1, Skipped: 0` và `BUILD FAILURE` ở mỗi lượt. Bản tạm này chỉ phục vụ đối chiếu lịch sử.
 
 **Phạm vi đối chiếu.** Bản tạm giữ tên 12 phương thức nhưng thay đổi một số bước và tiêu chí theo API hiện có. Không cộng 11 ca này vào 127 ca đạt khi build. Chưa kiểm chứng quyền riêng của nhà cung cấp, điều phối xe theo lịch và hãng vận tải, luồng trả hàng sau giao hoặc xác nhận nhập và ghi sổ qua hai API riêng.
 
-| Ca | Nội dung thực sự kiểm tra trong hai lượt cuối | Kết quả mỗi lượt |
-|---|---|---|
-| 01 | Khóa tài khoản, từ chối token cũ và ngăn khách hàng truy cập phiếu nhập | Đạt |
-| 02 | Từ chối SKU trùng, kiểm tra liên kết nhà cung cấp và giữ phiếu cũ khi ngừng hợp tác | Đạt |
-| 03 | Xác nhận phiếu nhập chỉ tăng tồn một lần, xác nhận lại trả 409 | Đạt |
-| 04 | Ô thứ hai bị khóa khiến toàn bộ phiếu nhập không được ghi sổ | Đạt |
-| 05 | Ưu tiên hạn dùng hoặc thời điểm nhập, loại lô không hợp lệ, xem gợi ý không giữ hàng | Đạt |
-| 06 | Hai yêu cầu duyệt đồng thời không giữ vượt tồn, quản lý hủy đơn chưa lấy hàng và giải phóng số giữ | Đạt |
-| 07 | Lấy hàng, đóng gói, phân công tài xế và bàn giao chỉ trừ tồn một lần | Đạt |
-| 08 | Từ chối phân công sai vai trò, chuyến đang hoạt động bị tạo trùng và mã vận đơn trùng | Đạt |
-| 09 | Báo cáo đúng ranh giới ngày, chuyển ô nội bộ không làm đổi tổng tồn | Đạt |
-| 10 | Khách hàng chỉ xem được đơn thuộc tài khoản của mình | Đạt |
-| 11 | Kiểm tra số lượng, hạn dùng, mã lô và hàng hỏng trước khi xác nhận | Đạt |
-| 12 | Hủy đơn đã lấy hàng và đóng gói, kiểm tra số lượng giữ chỗ | Ngoại lệ, xem đối soát dưới đây |
+### Ca 12 · Đối soát bản tạm lúc 21:22
 
-### Ca 12 · Hủy đơn đã đóng gói
-
-**Kết quả nghiệp vụ đã được xác nhận.** Đơn đã lấy hàng và đóng gói phải được giữ nguyên khi có yêu cầu hủy trực tiếp. Ở lần chạy cuối, quản lý gọi `POST /api/v1/outbound-orders/22/cancel`. Truy vấn sau lỗi cho thấy giao dịch đã hoàn tác, đơn không lưu lý do hủy và không có dòng nào vi phạm ràng buộc số lượng.
+**Kết quả nghiệp vụ đã được xác nhận.** Đơn đã lấy hàng và đóng gói phải được giữ nguyên khi có yêu cầu hủy trực tiếp. Ở lượt 21:22, quản lý gọi `POST /api/v1/outbound-orders/22/cancel`. Truy vấn sau lỗi cho thấy giao dịch đã hoàn tác, đơn không lưu lý do hủy và không có dòng nào vi phạm ràng buộc số lượng.
 
 | Chỉ tiêu | Trước khi hủy | Sau khi hủy |
 |---|---:|---:|
@@ -133,7 +130,7 @@ Hai lượt cuối dùng cùng bản test tạm có SHA-256 `a37fce15c6b0cfc08fc
 
 Đơn đối chứng cũng yêu cầu 8 đơn vị nhưng chưa lấy hàng. Sau khi hủy, trạng thái là `CANCELLED`, tồn thực vẫn là 10 và số giữ về 0.
 
-**Kết quả kỹ thuật vẫn là ngoại lệ.** Trong bản tạm, `pickedCancellationCannotConsumeReservedStock` kỳ vọng HTTP 200 và `CANCELLED`. Kỳ vọng này chưa phản ánh quy tắc vừa xác nhận. [Hàm hủy đơn](../../warehouse/src/main/java/com/warehouse/service/impl/OutboundOrderServiceImpl.java) đặt `qty_reserved` về 0 khi `qty_picked` vẫn là 8. MySQL chặn cập nhật theo [ràng buộc trong schema](../../backupdata.sql) `ck_outitem_qty` (`qty_picked <= qty_reserved`). MockMvc ghi `ServletException` do `JpaSystemException`. Chưa quan sát được phản hồi HTTP từ chối có kiểm soát. Vì vậy ca này vẫn được tính là 1 lỗi thực thi trong báo cáo Maven.
+**Kết quả kỹ thuật của bản tạm.** Trong bản tạm, `pickedCancellationCannotConsumeReservedStock` kỳ vọng HTTP 200 và `CANCELLED`. Kỳ vọng này chưa phản ánh quy tắc vừa xác nhận. [Hàm hủy đơn](../../warehouse/src/main/java/com/warehouse/service/impl/OutboundOrderServiceImpl.java) đặt `qty_reserved` về 0 khi `qty_picked` vẫn là 8. MySQL chặn cập nhật theo [ràng buộc trong schema](../../backupdata.sql) `ck_outitem_qty` (`qty_picked <= qty_reserved`). MockMvc ghi `ServletException` do `JpaSystemException`. Chưa quan sát được phản hồi HTTP từ chối có kiểm soát. Maven ghi 1 lỗi thực thi ở lượt này. Bản `0504662` kiểm tra trực tiếp việc hoàn tác.
 
 ## 4. Sao lưu và khôi phục trên hai máy chủ MySQL tạm
 
@@ -165,7 +162,7 @@ Lượt `test-8b707095` từ 08:16:53 đến 08:17:38 ngày 13/12/2026. Cả hai
 | Hạng mục | Cần bổ sung |
 |---|---|
 | Docker trên máy sạch | Phiên bản Engine, image ID, build, trạng thái healthy, mount và dữ liệu sau khi khởi động lại cùng volume. Chạy lại quy trình sao lưu bằng container. |
-| Kiểm thử | Đồng bộ dữ liệu và phạm vi bộ test gốc. Thống nhất phản hồi API khi chặn hủy đơn đã đóng gói rồi kiểm tra lại ca 12. Thử giao diện trong trình duyệt theo [bộ hồi quy](../test/ui/regression.md). |
+| Kiểm thử | Kiểm tra thông báo từ chối hủy, xác nhận trả hàng và duyệt hủy lại khi có hỗ trợ. Thử giao diện trong trình duyệt theo [bộ hồi quy](../test/ui/regression.md). |
 | Demo bên ngoài | Chưa có URL hoặc xác nhận từ người chấm. Chỉ ghi đạt sau khi người chấm mở được URL, đăng nhập bằng tài khoản riêng và kiểm tra đúng quyền. Ghi SHA, thời điểm và hạn thu hồi. |
 
 Khi chuyển lỗi, ghi các bước tái hiện và kết quả đã che thông tin nhạy cảm vào [phiếu chuyển lỗi](../test/ui/bug-handoff.md).

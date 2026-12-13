@@ -2,9 +2,11 @@
 
 **Nguyễn Hồng Anh, Nhóm 19**
 
-Ngày đối chiếu 13/12/2026. Bản ứng dụng [`79b6300`](https://github.com/ManhCR7J97Vrus/CNPMproject/tree/79b6300cd0f8acbf2d8a326b35639847e0b4a669) của `ManhCR7J97Vrus/CNPMproject`. Nhánh tài liệu `feat/demo-release`.
+Ngày đối chiếu 13/12/2026. Bản ứng dụng [`79b6300`](https://github.com/ManhCR7J97Vrus/CNPMproject/tree/79b6300cd0f8acbf2d8a326b35639847e0b4a669) của `ManhCR7J97Vrus/CNPMproject`. Nhánh bàn giao `feat/demo-release`.
 
-**Đã chạy thành công JAR và khôi phục dữ liệu trên MySQL tạm.** Sau phục hồi, cả 13 bảng với 175 dòng đều khớp nguồn. Ứng dụng đọc lại được tồn kho và báo cáo. [Biên bản kiểm tra](verification.md) phân biệt kết quả bộ test gốc với bản thử đã điều chỉnh ở mục 3.
+**139/139 ca đạt** với bộ kiểm thử tại [`0504662`](https://github.com/ManhCR7J97Vrus/CNPMproject/commit/05046628124f1889639c362faa348b6b272abb06). Hai lượt liên tiếp trên cùng schema MySQL tạm đều đạt 127 ca đơn vị và 12 ca tích hợp, không bỏ qua ca nào.
+
+**Đã chạy thành công JAR và khôi phục dữ liệu trên MySQL tạm.** Sau phục hồi, cả 13 bảng với 175 dòng đều khớp nguồn. Ứng dụng đọc lại được tồn kho và báo cáo. [Biên bản kiểm tra](verification.md) ghi kết quả mới và lịch sử các lượt thử ở mục 3.
 
 | Việc cần làm | Tài liệu sử dụng |
 |---|---|
@@ -20,8 +22,7 @@ Ngày đối chiếu 13/12/2026. Bản ứng dụng [`79b6300`](https://github.c
 | Mã chạy | Git đã có `compose.yaml` ở gốc và một tệp khởi tạo `backupdata.sql`. Dùng đúng SHA trong biên bản. |
 | Kiểm kê | Bản này có 13 bảng. `stocktakes`, `stocktake_lines` và UI kiểm kê đang chờ tích hợp. [Thiết kế của Nguyễn Xuân Thành](../database/README.md) chỉ dùng để đối chiếu. |
 | Môi trường sạch | Đã chạy từ bản xuất Git sạch trên Windows bằng JDK 17 và MySQL 8.4.11. Compose đọc được cấu hình. Cần kiểm tra tiếp Docker Engine, image, mount và volume mới. |
-| Kiểm thử khi build | 127 ca đạt, 12 ca tích hợp bị bỏ qua. Khi bật riêng, bộ gốc dừng ở `@BeforeAll` trước ca đầu tiên. |
-| Kiểm thử tích hợp trên bản tạm | Hai lần chạy đều có 11/12 ca đạt và 1 ngoại lệ khi hủy đơn đã đóng gói. Đơn vẫn ở `PACKED` và số dư giữ nguyên, đúng yêu cầu nghiệp vụ đã xác nhận. Maven báo `BUILD FAILURE`. |
+| Kiểm thử MySQL | [12/12 ca tích hợp đạt](../test/mysql-workflows/retest-79b6300.md). KT-23 xác minh giao dịch hoàn tác khi hủy đơn đã đóng gói. Chưa xác nhận thông báo từ chối và quy trình trả hàng. |
 | Dữ liệu | Đã sao lưu, kiểm tra SHA-256, nạp vào máy chủ MySQL tạm thứ hai và so sánh dữ liệu. Chỉ dùng dữ liệu thử. |
 | Demo bên ngoài | **Chưa có URL được xác minh.** Chỉ ghi nhận sau khi người chấm mở được từ thiết bị của họ, đăng nhập và thử đúng quyền. |
 | Tài khoản | Đã đăng nhập qua API bằng sáu tài khoản thuộc năm vai trò trên môi trường tạm. Chưa cấp tài khoản cho người chấm. Không gửi mật khẩu qua Git. |

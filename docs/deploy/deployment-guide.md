@@ -93,7 +93,15 @@ Mở `http://localhost:8090/` trên máy chạy ứng dụng. Các tên dưới 
 | `customer`, `customer2` | CUSTOMER | Xem đơn của mình. Chỉ thử truy cập chéo khi có đơn thử thuộc hai tài khoản. |
 | `driver` | DRIVER | Xem chuyến của mình qua `GET /api/v1/shipments/mine`. Danh sách trống có thể do chưa được phân công. |
 
-**Nếu kiểm thử tích hợp trả 401 ở bước đăng nhập**, kiểm tra tên người dùng trong [WarehouseWorkflowTest](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java) và bộ dữ liệu dùng cho test. Bộ test gọi `admin` trước tiên. Đặt `WAREHOUSE_ADMIN_PASSWORD` không đổi mật khẩu của `admin` đã có trong dữ liệu mẫu. Cần bộ dữ liệu thử phù hợp với test, kể cả `supplier` và `dispatcher`. Không đặt lại mật khẩu trên hệ thống đang dùng để chạy test.
+### Chạy bộ kiểm thử MySQL
+
+Dùng bản [`0504662`](https://github.com/ManhCR7J97Vrus/CNPMproject/commit/05046628124f1889639c362faa348b6b272abb06) thay cho bản `79b6300` ở mục 1 khi kiểm tra [WarehouseWorkflowTest.java](../../warehouse/src/test/java/com/warehouse/controller/WarehouseWorkflowTest.java). Trong thư mục `warehouse` của bản xuất riêng, chạy `mvn test` để kiểm tra toàn bộ hoặc `mvn -Dtest=WarehouseWorkflowTest test` để chạy 12 ca tích hợp.
+
+Trước khi chạy, chuẩn bị MySQL 8.4 tạm có cấu trúc bảng và view theo `backupdata.sql`. Đặt `WAREHOUSE_MYSQL_TEST=true` và các biến `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` trong phiên thử. Kiểm tra cả `DB_URL` và `SPRING_DATASOURCE_URL` vì chúng có thể thay đổi đích kết nối. Chỉ dùng tài khoản có quyền trên schema thử. Không dùng database đang phục vụ.
+
+Lớp test dùng profile `dev`, tắt Flyway, tạo tài khoản và dữ liệu riêng mỗi lượt. Tên schema phải có dạng `*_test`, `test_*` hoặc `qa_*`, ví dụ `warehouse_test`. Kiểm tra tên chỉ giúp tránh chọn nhầm. Dữ liệu thử vẫn còn sau mỗi lần chạy cho đến khi dọn môi trường tạm.
+
+Nếu thiếu cờ kích hoạt, Maven có thể báo thành công khi bỏ qua cả 12 ca. Kiểm tra số ca thực chạy và `Skipped` theo [biên bản](verification.md). Lỗi đăng nhập `admin` ở bản cũ không cần xử lý bằng cách đổi mật khẩu trong dữ liệu mẫu.
 
 Khi `WAREHOUSE_DEMO=true`, các tài khoản tự tạo dùng chung mật khẩu khởi tạo, kể cả quản trị viên. **Không gửi mật khẩu này cho người chấm.** Để cấp quyền riêng trong môi trường được duyệt, quản trị viên mở **Tài khoản → Tạo tài khoản**, nhập tên đăng nhập, họ tên, mật khẩu riêng và chọn vai trò tối thiểu. Chọn STAFF nếu chỉ cần tra tồn, MANAGER nếu cần xem báo cáo. Thử lại từ cửa sổ riêng tư, giao thông tin qua kênh riêng và bỏ chọn **Hoạt động** khi hết thời gian chấm. Đối chiếu [ma trận quyền](../ui/role-matrix.md).
 
