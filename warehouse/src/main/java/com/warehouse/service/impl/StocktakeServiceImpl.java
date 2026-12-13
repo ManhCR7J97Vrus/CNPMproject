@@ -148,8 +148,10 @@ public class StocktakeServiceImpl {
             balances.put(row.getBatch().getId(), row);
         }
         state(!balances.isEmpty() && balances.size() == sheet.getLines().size(), "Danh sách lô đã thay đổi");
+        // Hai danh sách có cùng số lượng lô vẫn có thể khác nhau về mã lô.
         for (StocktakeLine line : sheet.getLines()) {
             Inventory row = balances.get(line.getBatch().getId());
+            // Tồn thực khớp chưa đủ để xác nhận lượng giữ chỗ vẫn đúng như lúc mở phiếu.
             state(row != null && row.getQtyOnHand().intValueExact() == line.getExpectedQty()
                     && row.getQtyReserved().intValueExact() == line.getReservedQty(),
                     "Tồn hoặc lượng giữ đã thay đổi, cần kiểm lại");
