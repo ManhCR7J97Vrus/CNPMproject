@@ -129,7 +129,7 @@ public final class ServiceFixtures {
     }
 
     public static ShipmentServiceImpl shipmentService(Repos r) {
-        return new ShipmentServiceImpl(r.shipments, r.outboundOrders, r.users, actor(r), lock());
+        return new ShipmentServiceImpl(r.shipments, r.outboundOrders, r.users, actor(r), lock(), clock());
     }
 
     public static MovementServiceImpl movementService(Repos r) {

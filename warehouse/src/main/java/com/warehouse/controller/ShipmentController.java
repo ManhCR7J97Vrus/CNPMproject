@@ -34,6 +34,24 @@ public class ShipmentController {
         return service.drivers(actor);
     }
 
+    @GetMapping("/carriers")
+    @PreAuthorize("hasAnyRole('STAFF', 'MANAGER')")
+    public List<ShipmentResponse.CarrierOption> carriers() {
+        return service.carriers();
+    }
+
+    @GetMapping("/tracking-suggestion")
+    @PreAuthorize("hasRole('MANAGER')")
+    public ShipmentResponse.TrackingSuggestion suggestTracking(@RequestParam String carrier) {
+        return service.suggestTracking(carrier);
+    }
+
+    @PostMapping("/{id}/delivered")
+    @PreAuthorize("hasAnyRole('DRIVER', 'STAFF', 'MANAGER')")
+    public ShipmentResponse markDelivered(@PathVariable Long id, Principal actor) {
+        return service.markDelivered(id, actor);
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('DRIVER', 'STAFF', 'MANAGER')")
     public ShipmentResponse getShipment(@PathVariable Long id, Principal actor) {
