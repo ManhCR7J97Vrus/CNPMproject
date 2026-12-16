@@ -1,6 +1,5 @@
 package com.warehouse.repository;
 
-import com.warehouse.entity.Stocktake;
 import com.warehouse.entity.enums.StocktakeStatus;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;

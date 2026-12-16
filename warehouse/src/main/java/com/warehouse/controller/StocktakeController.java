@@ -2,7 +2,6 @@ package com.warehouse.controller;
 
 import com.warehouse.dto.request.StocktakeRequest;
 import com.warehouse.dto.response.StocktakeResponse;
-import com.warehouse.service.impl.StocktakeServiceImpl;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

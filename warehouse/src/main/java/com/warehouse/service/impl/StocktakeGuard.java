@@ -8,7 +8,7 @@ import com.warehouse.entity.Location;
 import com.warehouse.exception.AppException;
 import com.warehouse.exception.ErrorCode;
 import com.warehouse.repository.LocationRepository;
-import com.warehouse.repository.StocktakeRepository;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
