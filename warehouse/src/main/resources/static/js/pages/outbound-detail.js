@@ -5,6 +5,7 @@ import {
     table, textValue
 } from "../components/ui.js";
 import {optionalText, positiveAmount, positiveWhole, requiredText} from "../components/editor.js";
+import {outboundPages} from "../outbound-statuses.js";
 
 const stockColumns = [
     ["SKU", "skuCode"], ["Lô", "batchNo"], ["Ô", "location"],
@@ -21,7 +22,8 @@ mount("Chi tiết đơn xuất", outboundRoles, async (account, refresh) => {
     const sent = order.status === "HANDED_OVER";
     const active = !sent && order.status !== "CANCELLED";
     const requestOpen = ["NEW", "APPROVED", "PICKING", "PACKED"].includes(order.status);
-    const header = panel(order.orderNo, stack(inline(badge(order.status)),
+    const listPage = outboundPages.find(page => page.status === order.status)?.page ?? "outbound-list.html";
+    const header = panel(order.orderNo, stack(inline(badge(order.status), actionLink("Về danh sách", listPage)),
         details([
             ["Khách hàng", order.customerName], ["Địa chỉ giao", order.shippingAddress],
             ["Dịch vụ", label(order.priority)], ["Hạn giao", dateTime(order.deliveryDeadline)],
@@ -44,6 +46,7 @@ mount("Chi tiết đơn xuất", outboundRoles, async (account, refresh) => {
     }
     if (!customer && order.status === "PACKED") actions.push(await dispatch(path, order, sent, manager, refresh));
     if (manager && active) actions.push(cancel(path, order, refresh));
+    if (customer && order.status === "NEW") actions.push(cancel(path, order, refresh, true));
     return stack(header, demand, actions);
 });
 
@@ -94,33 +97,58 @@ async function dispatch(path, order, sent, manager, refresh) {
     const status = sent ? "Đã bàn giao" : shipment ? label(shipment.status) : "Chưa phân công";
     let next;
     if (manager && !shipment) {
-        const drivers = await api("/shipments/drivers");
-        next = form(fields(input("Đơn vị vận chuyển", "carrierName", requiredText),
-            select("Tài khoản tài xế", "driverUserId", optionRows(drivers, row => row.fullName + " · " + (row.phone || row.username))),
-            input("Mã vận đơn", "trackingNo", optionalText)), "Phân công chuyến", async element => {
+        const [drivers, carriers] = await Promise.all([api("/shipments/drivers"), api("/shipments/carriers")]);
+        const driverField = select("Tài xế nội bộ (không bắt buộc)", "driverUserId",
+            optionRows(drivers, row => row.fullName + " · " + (row.phone || row.username)), "", false, "Không gán tài xế");
+        next = form(fields(
+            select("Đơn vị vận chuyển", "carrierCode", carriers.map(row => [row.code, row.name])),
+            driverField,
+            input("Mã vận đơn (tự đề xuất, có thể sửa)", "trackingNo", optionalText)), "Phân công chuyến", async element => {
             await post("/shipments", {
-                outboundOrderId: order.id, carrierName: textValue(element, "carrierName"),
+                outboundOrderId: order.id, carrierCode: textValue(element, "carrierCode"),
                 driverUserId: numberValue(element, "driverUserId"), trackingNo: textValue(element, "trackingNo")
             });
             await refresh("Đã tạo chuyến và ghi thông tin phân công.");
         });
+        const carrierControl = next.elements.namedItem("carrierCode");
+        const tracking = next.elements.namedItem("trackingNo");
+        let suggested = null;
+        carrierControl.addEventListener("change", async () => {
+            // Chỉ tài xế của đội xe nội bộ mới có tài khoản để tự báo giao.
+            driverField.hidden = carrierControl.value !== "NOIBO";
+            if (driverField.hidden) next.elements.namedItem("driverUserId").value = "";
+            if (!carrierControl.value) return;
+            // Không ghi đè mã người dùng đã tự sửa.
+            if (tracking.value && tracking.value !== suggested) return;
+            try {
+                const suggestion = await api("/shipments/tracking-suggestion", {query: {carrier: carrierControl.value}});
+                suggested = suggestion.trackingNo;
+                tracking.value = suggested;
+            } catch {
+                suggested = null;
+            }
+        });
+        driverField.hidden = true;
     } else if (order.status === "PACKED" && shipment?.status === "ASSIGNED") {
-        next = form(fields(input("Tên người nhận", "receiverName", requiredText)),
-            "Xác nhận bàn giao", async element => {
+        next = form(fields(input("Người nhận hàng phía đơn vị vận chuyển", "receiverName", requiredText)),
+            "Bàn giao cho đơn vị vận chuyển", async element => {
                 await post(path + "/handover", {receiverName: textValue(element, "receiverName")});
-                await refresh("Đã bàn giao hàng và ghi sổ kho.");
+                await refresh("Đã bàn giao cho đơn vị vận chuyển và ghi sổ kho. Chờ báo giao thành công.");
             });
     }
     return panel("Bàn giao", stack(details([
-        ["Trạng thái chuyến", status], ["Tài xế", shipment?.driverName], ["Điện thoại", shipment?.driverPhone],
+        ["Trạng thái chuyến", status], ["Đơn vị vận chuyển", shipment?.carrierName],
+        ["Tài xế", shipment?.driverName], ["Điện thoại", shipment?.driverPhone],
         ["Mã vận đơn", shipment?.trackingNo], ["Bàn giao lúc", dateTime(shipment?.dispatchedAt)],
+        ["Giao khách lúc", dateTime(shipment?.deliveredAt)],
     ]), shipment ? actionLink("Mở chuyến", "my-shipments.html", {id: shipment.id}) : null, next));
 }
 
-function cancel(path, order, refresh) {
+function cancel(path, order, refresh, byCustomer = false) {
     return panel("Hủy đơn", form(input("Lý do", "reason", {...requiredText, value: order.cancelReason}),
         "Hủy đơn", async element => {
+            if (!confirm("Hủy đơn " + order.orderNo + "? Thao tác này không hoàn tác được.")) return;
             await post(path + "/cancel", {reason: textValue(element, "reason")});
-            await refresh("Đã hủy đơn và trả số giữ.");
+            await refresh(byCustomer ? "Đã hủy đơn." : "Đã hủy đơn và trả số giữ.");
         }, {danger: true}));
 }
