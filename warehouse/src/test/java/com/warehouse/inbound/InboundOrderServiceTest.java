@@ -161,9 +161,11 @@ class InboundOrderServiceTest {
     @Test
     void searchReferenceMatchesPartIgnoringCase() {
         InboundOrder order = order(InboundStatus.DRAFT, line(20, noodles, 1));
-        when(repos.inboundOrders.findAll(any(org.springframework.data.domain.Sort.class))).thenReturn(List.of(order));
-        assertThat(service.listInboundOrders("test-0012")).hasSize(1);
+        // Service chuyển từ khóa thành mẫu LIKE '%…%' chữ thường rồi giao cho database.
+        when(repos.inboundOrders.searchByOrderNo("%test-0012%")).thenReturn(List.of(order));
+        assertThat(service.listInboundOrders("TEST-0012")).hasSize(1);
         assertThat(service.listInboundOrders("missing")).isEmpty();
+        verify(repos.inboundOrders).searchByOrderNo("%missing%");
     }
 
     // ----- Đối chiếu hàng thực nhận -----
@@ -240,12 +242,37 @@ class InboundOrderServiceTest {
     }
 
     @Test
-    @DisplayName("Thiếu mã lô: báo lỗi và phiếu vẫn ở trạng thái Nháp")
-    void missingBatchNo() {
+    @DisplayName("Bỏ trống mã lô: hệ thống tự sinh theo quy tắc {SKU}-{yyMMdd ngày SX}-{STT}")
+    void generatesBatchNoWhenBlank() {
+        order(InboundStatus.DRAFT, line(20, noodles, 100));
+        String prefix = noodles.getSkuCode() + "-" + MFG.format(java.time.format.DateTimeFormatter.ofPattern("yyMMdd")) + "-";
+        when(repos.batches.existsByBatchNoIgnoreCase(prefix + "001")).thenReturn(true);
+
+        InboundOrderResponse result = service.receiveInbound(12L, received(20, 100, ItemCondition.GOOD, " ", MFG, EXPIRY, null));
+
+        assertThat(result.items()).singleElement().satisfies(line -> assertThat(line.batchNo()).isEqualTo(prefix + "002"));
+    }
+
+    @Test
+    @DisplayName("Thực nhận khác số đặt mà không có lý do thì bị từ chối")
+    void shortageNeedsReason() {
         InboundOrder order = order(InboundStatus.DRAFT, line(20, noodles, 100));
 
-        assertFieldError(() -> service.receiveInbound(12L, received(20, 100, ItemCondition.GOOD, " ", MFG, EXPIRY, null)), "batchNo");
+        assertFieldError(() -> service.receiveInbound(12L, received(20, 90, ItemCondition.GOOD, "MI2612-B", MFG, EXPIRY, " ")),
+                "discrepancyReason");
         assertThat(order.getStatus()).isEqualTo(InboundStatus.DRAFT);
+    }
+
+    @Test
+    @DisplayName("Phiếu đã nhận có chênh lệch nhưng thiếu lý do thì không duyệt được")
+    void confirmBlockedWithoutReason() {
+        InboundItem line = receivedLine(noodles, a0103, "MI2612-A");
+        line.setQtyReceived(qty(90));
+        order(InboundStatus.RECEIVED, line);
+
+        assertAppError(() -> service.confirmInbound(12L, placement(3L)), ErrorCode.INVALID_STATE,
+                "Dòng MI-HH-001 có số thực nhận khác số đặt nhưng chưa có lý do. Cần đối chiếu lại trước khi duyệt");
+        verify(repos.inventory, never()).save(any());
     }
 
     @Test

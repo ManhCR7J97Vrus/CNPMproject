@@ -17,4 +17,9 @@ public interface OutboundOrderRepository extends JpaRepository<OutboundOrder, Lo
     Optional<OutboundOrder> findByIdForUpdate(@Param("id") Long id);
     List<OutboundOrder> findByCustomerId(Long customerId);
     Optional<OutboundOrder> findByOrderNoIgnoreCase(String orderNo);
+
+    /** customerId null thì tìm mọi đơn. pattern lấy từ WarehouseRules.likePattern. */
+    @Query("select o from OutboundOrder o where lower(o.orderNo) like :pattern escape '!'"
+            + " and (:customerId is null or o.customer.id = :customerId)")
+    List<OutboundOrder> searchByOrderNo(@Param("pattern") String pattern, @Param("customerId") Long customerId);
 }

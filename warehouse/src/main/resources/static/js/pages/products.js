@@ -5,14 +5,14 @@ import {editor, optionalText, requiredText, wholeAmount} from "../components/edi
 const storageConditions = ["AMBIENT", "COLD", "FROZEN", "HAZARDOUS"];
 
 mount("Danh mục SKU", warehouse, async (account, refresh) => {
-    const [products, suppliers] = await Promise.all([api("/products"), api("/suppliers")]);
     const query = param("q") ?? "";
-    const rows = products.filter(row => [row.skuCode, row.name, row.category].join(" ").toLocaleLowerCase("vi")
-        .includes(query.toLocaleLowerCase("vi")));
-    const search = form(fields(input("Tìm SKU hoặc tên hàng", "q", {value: query})), "Tìm hàng", element =>
+    // Server tìm bằng LIKE '%q%' trên SKU, tên và danh mục.
+    const [rows, suppliers] = await Promise.all([api("/products", {query: {q: query}}), api("/suppliers")]);
+    const search = form(fields(input("Tìm SKU, tên hoặc danh mục", "q", {value: query})), "Tìm hàng", element =>
         location.assign(href("products.html", {q: textValue(element, "q") ?? ""})));
     const manager = account.role === "MANAGER";
-    const picked = products.find(row => row.id === idParam());
+    const pickedId = idParam();
+    const picked = pickedId ? rows.find(row => row.id === pickedId) ?? await api("/products/" + pickedId) : null;
     const itemFields = [
         ["skuCode", "Mã SKU", requiredText], ["name", "Tên hàng", requiredText],
         ["category", "Danh mục", optionalText], ["unit", "Đơn vị", requiredText],

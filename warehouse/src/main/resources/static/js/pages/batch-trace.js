@@ -33,7 +33,8 @@ mount("Truy vết lô và chứng từ", ["MANAGER"], async () => {
         location.assign(href("batch-trace.html", selection));
     });
     let movements = batchId ? await api("/batches/" + batchId + "/trace") : reference ? await api("/movements", {query: {referenceNo: reference}}) : [];
-    if (batchId && reference) movements = movements.filter(row => row.referenceNo.toLowerCase() === reference.toLowerCase());
+    // Tra theo chứng từ dùng LIKE '%…%' ở server; khi chọn cả lô thì lọc chứa chuỗi tương tự.
+    if (batchId && reference) movements = movements.filter(row => (row.referenceNo ?? "").toLowerCase().includes(reference.toLowerCase()));
     const source = row => {
         if (row.movementType === "IN") {
             return link(row.referenceNo, "inbound-list.html", {reference: row.referenceNo});

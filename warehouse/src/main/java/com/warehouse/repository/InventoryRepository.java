@@ -38,4 +38,13 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from Inventory i where i.id = :id")
     Optional<Inventory> findByIdForUpdate(@Param("id") Long id);
+
+    /** Tham số null thì bỏ qua điều kiện đó. Các pattern lấy từ WarehouseRules.likePattern. */
+    @Query("select i from Inventory i join i.batch b join b.product p join i.location l where i.qtyOnHand > 0"
+            + " and (:sku is null or lower(p.skuCode) like :sku escape '!')"
+            + " and (:batchNo is null or lower(b.batchNo) like :batchNo escape '!')"
+            + " and (:locationCode is null or lower(l.code) like :locationCode escape '!')"
+            + " and (:warehouseName is null or lower(l.warehouseName) like :warehouseName escape '!')")
+    List<Inventory> searchText(@Param("sku") String sku, @Param("batchNo") String batchNo,
+                               @Param("locationCode") String locationCode, @Param("warehouseName") String warehouseName);
 }

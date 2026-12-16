@@ -30,6 +30,13 @@ public class SupplierServiceImpl implements SupplierService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<SupplierResponse> searchSuppliers(String q) {
+        String pattern = likePattern(q);
+        return pattern == null ? listSuppliers() : suppliers.search(pattern).stream().map(SupplierMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public SupplierResponse getSupplier(Long id) {
         return SupplierMapper.toResponse(find(id));
     }

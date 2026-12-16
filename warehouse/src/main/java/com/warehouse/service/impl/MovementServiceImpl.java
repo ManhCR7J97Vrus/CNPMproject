@@ -37,11 +37,11 @@ public class MovementServiceImpl implements MovementService {
     public List<MovementResponse> listMovements(Long batchId, com.warehouse.entity.enums.MovementType type,
                                                 LocalDate from, LocalDate to, String referenceNo) {
         require(from == null || to == null || !from.isAfter(to), "from", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc");
-        String reference = optional(referenceNo);
-        return movements.findAllByOrderByCreatedAtAscIdAsc().stream()
+        String pattern = likePattern(referenceNo);
+        var rows = pattern == null ? movements.findAllByOrderByCreatedAtAscIdAsc() : movements.searchByReferenceNo(pattern);
+        return rows.stream()
                 .filter(row -> batchId == null || row.getBatch().getId().equals(batchId))
                 .filter(row -> type == null || row.getMovementType() == type)
-                .filter(row -> reference == null || reference.equalsIgnoreCase(row.getReferenceNo()))
                 .filter(row -> from == null || !row.getCreatedAt().toLocalDate().isBefore(from))
                 .filter(row -> to == null || !row.getCreatedAt().toLocalDate().isAfter(to))
                 .map(MovementMapper::toResponse).toList();

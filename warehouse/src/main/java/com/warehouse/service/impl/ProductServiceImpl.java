@@ -35,6 +35,13 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<ProductResponse> searchProducts(String q) {
+        String pattern = likePattern(q);
+        return pattern == null ? listProducts() : products.search(pattern).stream().map(ProductMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ProductResponse.CatalogItem> catalog() {
         return products.findAll(Sort.by("skuCode")).stream().filter(Product::isActive)
                 .map(p -> new ProductResponse.CatalogItem(p.getId(), p.getSkuCode(), p.getName(), p.getUnit(), p.getStorageCondition())).toList();

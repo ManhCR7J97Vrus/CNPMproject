@@ -20,6 +20,11 @@ public interface InventoryMovementRepository extends org.springframework.data.re
     List<InventoryMovement> findByReferenceNoIgnoreCaseOrderByCreatedAtAscIdAsc(String referenceNo);
     List<InventoryMovement> findByCreatedAtLessThanOrderByCreatedAtAscIdAsc(LocalDateTime end);
 
+    /** pattern lấy từ WarehouseRules.likePattern. */
+    @Query("select m from InventoryMovement m where lower(m.referenceNo) like :pattern escape '!'"
+            + " order by m.createdAt asc, m.id asc")
+    List<InventoryMovement> searchByReferenceNo(@Param("pattern") String pattern);
+
     @Modifying
     @Transactional
     @Query(value = """

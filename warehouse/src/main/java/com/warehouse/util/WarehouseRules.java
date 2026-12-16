@@ -35,6 +35,28 @@ public final class WarehouseRules {
         }
     }
 
+    /** Ký tự escape dùng chung cho mọi truy vấn LIKE. Không dùng '\' vì MySQL coi '\' là escape trong chuỗi SQL. */
+    public static final char LIKE_ESCAPE = '!';
+
+    /**
+     * Chuyển chuỗi người dùng nhập thành mẫu cho {@code LIKE '%…%' ESCAPE '!'}, chữ thường.
+     * Trả về null nếu chuỗi trống để truy vấn bỏ qua điều kiện. Ký tự %, _ và ! được escape
+     * để người dùng nhập "%" không trả về mọi dòng.
+     */
+    public static String likePattern(String value) {
+        String text = optional(value);
+        if (text == null) return null;
+        String escaped = text.toLowerCase(Locale.ROOT)
+                .replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return "%" + escaped + "%";
+    }
+
+    /** So khớp chứa chuỗi, không phân biệt hoa thường. Dùng khi phải lọc trong bộ nhớ, cho kết quả như LIKE '%…%'. */
+    public static boolean containsText(String filter, String value) {
+        String text = optional(filter);
+        return text == null || (value != null && value.toLowerCase(Locale.ROOT).contains(text.toLowerCase(Locale.ROOT)));
+    }
+
     public static String documentNo(String prefix) {
         return prefix + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24);
     }
