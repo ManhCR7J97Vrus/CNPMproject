@@ -230,7 +230,12 @@ class WarehouseWorkflowTest {
         long winner = first.join() == 200 ? a : b;
         long loser = first.join() == 200 ? b : a;
         assertThat(get(OUT + "/" + loser, manager).path("status").asText()).isEqualTo("NEW");
+<<<<<<< HEAD
         write(OUT + "/" + winner + "/cancel", customer, Map.of("reason", "Address changed"), 403);
+=======
+        // Khách chỉ tự hủy được đơn NEW; đơn đã duyệt bị chặn theo trạng thái.
+        write(OUT + "/" + winner + "/cancel", customer, Map.of("reason", "Address changed"), 409);
+>>>>>>> df12a9b (sua nghiep vu giao hang)
         assertThat(stock(f, f.a()).get("qtyReserved").asInt()).isEqualTo(8);
         JsonNode cancelled = write(OUT + "/" + winner + "/cancel", manager,
                 Map.of("reason", "Approved cancellation"), 200);
@@ -269,6 +274,13 @@ class WarehouseWorkflowTest {
                 .isEqualTo("HANDED_OVER");
         write(order + "/handover", staff, handover, 409);
         assertThat(get(trip, assignedDriver).get("status").asText()).isEqualTo("HANDED_OVER");
+<<<<<<< HEAD
+=======
+        // Chuyến có tài xế: kho không ghi thay được, tài xế tự báo đã giao đúng một lần.
+        write(trip + "/delivered", staff, null, 409);
+        assertThat(write(trip + "/delivered", assignedDriver, null, 200).get("deliveredAt").isNull()).isFalse();
+        write(trip + "/delivered", assignedDriver, null, 409);
+>>>>>>> df12a9b (sua nghiep vu giao hang)
         assertThat(stock(f, f.a())).isNull();
         assertThat(stock(f, f.b()).get("qtyOnHand").asInt()).isEqualTo(3);
         assertThat(stock(f, f.b()).get("qtyReserved").asInt()).isZero();
@@ -350,10 +362,20 @@ class WarehouseWorkflowTest {
         counts.put("mfgDate", DAY.plusDays(1));
         write(path + "/receive", staff, Map.of("items", List.of(counts)), 400);
         counts.put("mfgDate", DAY.minusDays(8));
+<<<<<<< HEAD
         counts.remove("batchNo");
         write(path + "/receive", staff, Map.of("items", List.of(counts)), 400);
         counts.put("batchNo", f.sku());
         var line = write(path + "/receive", staff, Map.of("items", List.of(counts)), 200).path("items").get(0);
+=======
+        // Thực nhận 48/50 mà không có lý do chênh lệch thì bị từ chối.
+        write(path + "/receive", staff, Map.of("items", List.of(counts)), 400);
+        counts.put("discrepancyReason", "NCC giao thiếu 2");
+        counts.remove("batchNo");
+        // Bỏ trống mã lô thì hệ thống tự sinh theo quy tắc {SKU}-{yyMMdd}-{STT}.
+        var line = write(path + "/receive", staff, Map.of("items", List.of(counts)), 200).path("items").get(0);
+        assertThat(line.get("batchNo").asText()).startsWith(f.sku() + "-");
+>>>>>>> df12a9b (sua nghiep vu giao hang)
         assertThat(line.get("qtyRejected").asInt()).isEqualTo(48);
         assertThat(line.get("qtyMissing").asInt()).isEqualTo(2);
         assertThat(line.get("qtyAccepted").asInt()).isZero();
@@ -414,7 +436,11 @@ class WarehouseWorkflowTest {
     }
 
     private static Map<String, Object> assignment(long orderId, long driverId, String trackingNo) {
+<<<<<<< HEAD
         return Map.of("outboundOrderId", orderId, "carrierName", "Carrier",
+=======
+        return Map.of("outboundOrderId", orderId, "carrierCode", "NOIBO",
+>>>>>>> df12a9b (sua nghiep vu giao hang)
                 "driverUserId", driverId, "trackingNo", trackingNo);
     }
 

@@ -78,7 +78,7 @@ class ShipmentServiceTest {
     }
 
     private static ShipmentRequest.Create assign(long driverId, String tracking) {
-        return new ShipmentRequest.Create(14L, "Vận tải Phương Nam", driverId, tracking);
+        return new ShipmentRequest.Create(14L, "NOIBO", driverId, tracking);
     }
 
     private Shipment shipment(long id, ShipmentStatus status, String driverKey) {
@@ -155,6 +155,68 @@ class ShipmentServiceTest {
     @DisplayName("Chỉ quản lý kho được phân công chuyến")
     void onlyManagerCanAssign() {
         assertFieldError(() -> shipments.create(assign(12, "VT260011"), principal(staff())), "role");
+    }
+
+    @Test
+    @DisplayName("ĐVVC phải chọn trong danh sách; lưu tên hiển thị của ĐVVC")
+    void carrierMustBeKnown() {
+        assertFieldError(() -> shipments.create(new ShipmentRequest.Create(14L, "Vận tải lạ", null, null), principal(manager)),
+                "carrierCode");
+        ShipmentResponse created = shipments.create(new ShipmentRequest.Create(14L, "ghn", null, "X1"), principal(manager));
+        assertThat(created.carrierName()).isEqualTo("Giao Hàng Nhanh");
+    }
+
+    @Test
+    @DisplayName("Không chọn tài xế và bỏ trống mã vận đơn: tự sinh {ĐVVC}-{yyMMdd}-{STT}, bỏ qua số đã dùng")
+    void assignWithoutDriverGeneratesTracking() {
+        String today = ServiceFixtures.NOW.toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("yyMMdd"));
+        when(repos.shipments.existsByTrackingNoIgnoreCase("GHN-" + today + "-0001")).thenReturn(true);
+
+        ShipmentResponse created = shipments.create(new ShipmentRequest.Create(14L, "GHN", null, null), principal(manager));
+
+        assertThat(created.trackingNo()).isEqualTo("GHN-" + today + "-0002");
+        assertThat(created.driverName()).isNull();
+        assertThat(shipments.suggestTracking("GHN").trackingNo()).isEqualTo("GHN-" + today + "-0002");
+    }
+
+    // ----- Báo giao thành công -----
+
+    @Test
+    @DisplayName("Tài xế báo đã giao chuyến của mình sau khi kho bàn giao; không báo lại lần hai")
+    void driverReportsDelivered() {
+        Shipment trip = shipment(11, ShipmentStatus.HANDED_OVER, "@user:tx_son");
+        when(repos.shipments.findById(11L)).thenReturn(Optional.of(trip));
+
+        shipments.markDelivered(11L, principal(driver));
+
+        assertThat(trip.getDeliveredAt()).isEqualTo(ServiceFixtures.NOW);
+        assertAppError(() -> shipments.markDelivered(11L, principal(driver)), ErrorCode.INVALID_STATE,
+                "Chuyến đã được báo giao thành công");
+    }
+
+    @Test
+    @DisplayName("Chưa bàn giao cho ĐVVC thì chưa báo giao được")
+    void cannotReportBeforeHandover() {
+        when(repos.shipments.findById(11L)).thenReturn(Optional.of(shipment(11, ShipmentStatus.ASSIGNED, "@user:tx_son")));
+
+        assertAppError(() -> shipments.markDelivered(11L, principal(driver)), ErrorCode.INVALID_STATE,
+                "Kho chưa bàn giao hàng cho đơn vị vận chuyển");
+    }
+
+    @Test
+    @DisplayName("Kho chỉ ghi thay khi chuyến không có tài xế")
+    void warehouseRecordsOnlyForExternalCarrier() {
+        Shipment withDriver = shipment(11, ShipmentStatus.HANDED_OVER, "@user:tx_son");
+        Shipment external = shipment(12, ShipmentStatus.HANDED_OVER, "@user:tx_son");
+        external.setDriver(null);
+        external.setDriverName(null);
+        when(repos.shipments.findById(11L)).thenReturn(Optional.of(withDriver));
+        when(repos.shipments.findById(12L)).thenReturn(Optional.of(external));
+
+        assertAppError(() -> shipments.markDelivered(11L, principal(staff())), ErrorCode.INVALID_STATE,
+                "Chuyến có tài xế phụ trách. Tài xế cần tự báo đã giao");
+        shipments.markDelivered(12L, principal(staff()));
+        assertThat(external.getDeliveredAt()).isNotNull();
     }
 
     // ----- Tài xế xem chuyến -----

@@ -10,4 +10,10 @@ public record ShipmentResponse(Long id, Long outboundOrderId, String carrierName
 
     public record Driver(Long id, String username, String fullName, String phone) {
     }
+
+    public record CarrierOption(String code, String name) {
+    }
+
+    public record TrackingSuggestion(String carrierCode, String trackingNo) {
+    }
 }
