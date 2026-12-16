@@ -9,3 +9,4 @@ export {panel, stack, inline, fields} from "./layout.js";
 export {details, table, timeline} from "./data-display.js";
 export {input, select, textValue, numberValue, checked, form, records} from "./form.js";
 export {mount, appHeader, sideNav} from "./shell.js";
+export {appFooter, pageHeader} from "./blocks/index.js";

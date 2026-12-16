@@ -151,6 +151,65 @@ main {
     margin: 0 0 .2rem;
 }
 
+.page-header {
+    display: grid;
+    gap: .35rem;
+}
+
+.page-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem 1rem;
+}
+
+.page-header h1 {
+    margin: 0;
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: .88rem;
+    color: var(--muted);
+}
+
+.breadcrumb li + li::before {
+    content: "›";
+    margin-right: .35rem;
+}
+
+.breadcrumb a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.app-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .35rem 1rem;
+    border-top: 1px solid var(--line);
+    padding: 1rem max(1.25rem, calc((100% - 89rem) / 2));
+    font-size: .85rem;
+    color: var(--muted);
+}
+
 .inline {
     display: flex;
     flex-wrap: wrap;
