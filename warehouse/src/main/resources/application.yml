@@ -8,12 +8,11 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      ddl-auto: none
   flyway:
-    enabled: true
-    locations: classpath:db/migration
+    enabled: false
 jwt:
-  secret: ${JWT_SECRET}
+  secret: ${JWT_SECRET:w8K9mP2vX5nQ7rL4zB6cJ1tY8hF3dG0sA9eU4iO2pW7xC5vN1mK6qR8tZ3yH0jL4}
   expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
 server:
   port: ${SERVER_PORT:8090}

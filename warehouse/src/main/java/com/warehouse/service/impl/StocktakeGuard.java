@@ -12,6 +12,8 @@ import com.warehouse.repository.LocationRepository;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+
+import com.warehouse.repository.StocktakeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;

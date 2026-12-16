@@ -8,4 +8,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface BatchRepository extends JpaRepository<Batch, Long> {
     Optional<Batch> findByProductIdAndBatchNoIgnoreCase(Long productId, String batchNo);
+    boolean existsByBatchNoIgnoreCase(String batchNo);
 }

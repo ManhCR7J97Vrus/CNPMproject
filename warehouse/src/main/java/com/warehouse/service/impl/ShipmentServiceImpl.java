@@ -33,12 +33,9 @@ import static com.warehouse.util.WarehouseRules.*;
 @Transactional
 @RequiredArgsConstructor
 public class ShipmentServiceImpl implements ShipmentService {
-<<<<<<< HEAD
-=======
     private static final DateTimeFormatter TRACKING_DATE = DateTimeFormatter.ofPattern("yyMMdd");
     private static final int MAX_TRACKING_SEQUENCE = 9999;
 
->>>>>>> df12a9b (sua nghiep vu giao hang)
     private final ShipmentRepository shipments;
     private final OutboundOrderRepository orders;
     private final UserRepository users;
@@ -63,14 +60,7 @@ public class ShipmentServiceImpl implements ShipmentService {
     public ShipmentResponse getShipment(Long id, Principal principal) {
         User user = account.require(principal);
         Shipment shipment = find(id);
-<<<<<<< HEAD
-        // Dùng NOT_FOUND để tránh tiết lộ chuyến của tài xế khác qua ID.
-        if (user.getRole() == Role.DRIVER && (shipment.getDriver() == null || !user.getId().equals(shipment.getDriver().getId()))) {
-            throw new AppException(ErrorCode.NOT_FOUND, "Không tìm thấy chuyến");
-        }
-=======
         requireVisible(user, shipment);
->>>>>>> df12a9b (sua nghiep vu giao hang)
         String displayName = displayDriverName(shipment);
         return ShipmentMapper.toResponse(shipment, displayName);
     }
@@ -101,15 +91,6 @@ public class ShipmentServiceImpl implements ShipmentService {
         }
         Shipment shipment = new Shipment();
         shipment.setOutboundOrder(order);
-<<<<<<< HEAD
-        shipment.setCarrierName(text(request.carrierName(), "carrierName"));
-        shipment.setDriver(driver);
-        shipment.setDriverName(driver.getFullName());
-        shipment.setDriverPhone(driver.getPhone());
-        shipment.setTrackingNo(tracking);
-        shipment.setStatus(ShipmentStatus.ASSIGNED);
-        return ShipmentMapper.toResponse(shipments.save(shipment), driver.getFullName());
-=======
         shipment.setCarrierName(carrier.displayName());
         shipment.setDriver(driver);
         shipment.setDriverName(driver == null ? null : driver.getFullName());
@@ -117,7 +98,6 @@ public class ShipmentServiceImpl implements ShipmentService {
         shipment.setTrackingNo(tracking);
         shipment.setStatus(ShipmentStatus.ASSIGNED);
         return ShipmentMapper.toResponse(shipments.save(shipment), driver == null ? null : driver.getFullName());
->>>>>>> df12a9b (sua nghiep vu giao hang)
     }
 
     @Override

@@ -8,5 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface InboundItemRepository extends JpaRepository<InboundItem, Long> {
     List<InboundItem> findByInboundOrderIdOrderById(Long orderId);
+    boolean existsByProposedBatchNoIgnoreCase(String proposedBatchNo);
     void deleteByInboundOrderId(Long orderId);
 }
