@@ -6,54 +6,60 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "stocktakes")
 @Getter
 @Setter
-@NoArgsConstructor
 public class Stocktake {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JdbcTypeCode(SqlTypes.INTEGER)
     @Column(name = "stocktake_id")
     private Long id;
 
-    @Column(name = "reference_no", nullable = false, unique = true)
+    @Column(name = "reference_no", nullable = false, unique = true, length = 30)
     private String referenceNo;
 
-    @ManyToMany
-    @JoinTable(name = "stocktake_locations", joinColumns = @JoinColumn(name = "stocktake_id"),
-            inverseJoinColumns = @JoinColumn(name = "location_id"))
-    private List<Location> locations = new ArrayList<>();
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "scope_batch_id")
-    private Batch scopeBatch;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "location_id")
+    private Location location;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StocktakeStatus status;
 
+    private LocalDateTime snapshotAt;
+    private LocalDateTime countedAt;
+    private LocalDateTime reviewedAt;
+    private String reviewReason;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by", nullable = false)
+    @JoinColumn(name = "created_by")
     private User createdBy;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "counter_id", nullable = false)
-    private User counter;
-
-    @Column(name = "snapshot_at", nullable = false)
-    private LocalDateTime snapshotAt;
-
-    @Column(name = "reason")
-    private String reason;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "counted_by")
+    private User countedBy;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "approved_by")
-    private User approvedBy;
+    @JoinColumn(name = "reviewed_by")
+    private User reviewedBy;
 
-    @Column(name = "approved_at")
-    private LocalDateTime approvedAt;
+    @OneToMany(mappedBy = "stocktake", cascade = CascadeType.PERSIST)
+    @OrderBy("id")
+    private List<StocktakeLine> lines = new ArrayList<>();
+
+    public void snapshot(Inventory row) {
+        StocktakeLine line = new StocktakeLine();
+        line.setStocktake(this);
+        line.setLocation(location);
+        line.setBatch(row.getBatch());
+        line.setExpectedQty(row.getQtyOnHand().intValueExact());
+        line.setReservedQty(row.getQtyReserved().intValueExact());
+        lines.add(line);
+    }
 }

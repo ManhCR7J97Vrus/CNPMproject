@@ -14,6 +14,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -50,12 +51,10 @@ public final class ServiceFixtures {
         public final OutboundOrderRepository outboundOrders = mock(OutboundOrderRepository.class);
         public final OutboundItemRepository outboundItems = mock(OutboundItemRepository.class);
         public final ShipmentRepository shipments = mock(ShipmentRepository.class);
-        public final StorageProfileRepository storageProfiles = mock(StorageProfileRepository.class);
-        public final ServiceLevelRepository serviceLevels = mock(ServiceLevelRepository.class);
 
         public Repos() {
             List.of(users, products, suppliers, locations, batches, inventory, inboundOrders, inboundItems,
-                    outboundOrders, outboundItems, shipments, storageProfiles, serviceLevels)
+                    outboundOrders, outboundItems, shipments)
                     .forEach(Repos::echoSaves);
         }
 
@@ -97,6 +96,19 @@ public final class ServiceFixtures {
     }
 
     // ----- Dựng service -----
+
+    public static UserServiceImpl userService(Repos r, PasswordEncoder passwords) {
+        return new UserServiceImpl(r.users, passwords, clock(), actor(r), lock());
+    }
+
+    public static SupplierServiceImpl supplierService(Repos r) {
+        return new SupplierServiceImpl(r.suppliers, lock());
+    }
+
+    public static ProductServiceImpl productService(Repos r) {
+        return new ProductServiceImpl(r.products, r.suppliers, lock(), storage(r));
+    }
+
     public static LocationServiceImpl locationService(Repos r) {
         return new LocationServiceImpl(r.locations, r.inventory, r.products, storage(r), lock());
     }
@@ -107,9 +119,33 @@ public final class ServiceFixtures {
     }
 
     public static OutboundOrderServiceImpl outboundService(Repos r) {
+        return outboundService(r, mock(ApplicationEventPublisher.class));
+    }
+
+    public static OutboundOrderServiceImpl outboundService(Repos r, ApplicationEventPublisher events) {
         StockLedger ledger = ledger(r);
         return new OutboundOrderServiceImpl(r.outboundOrders, r.outboundItems, r.products, r.shipments, actor(r),
-                new PickingPlanner(r.inventory, ledger, storage(r)), lock(), ledger);
+                new PickingPlanner(r.inventory, ledger, storage(r)), lock(), ledger, events);
+    }
+
+    public static ShipmentServiceImpl shipmentService(Repos r) {
+        return new ShipmentServiceImpl(r.shipments, r.outboundOrders, r.users, actor(r), lock());
+    }
+
+    public static MovementServiceImpl movementService(Repos r) {
+        return new MovementServiceImpl(r.movements, r.batches, r.locations, ledger(r), actor(r), lock());
+    }
+
+    public static InventoryServiceImpl inventoryService(Repos r) {
+        return new InventoryServiceImpl(r.inventory, ledger(r));
+    }
+
+    public static BatchServiceImpl batchService(Repos r) {
+        return new BatchServiceImpl(r.batches, r.inventory, r.products, r.movements, ledger(r));
+    }
+
+    public static ReportServiceImpl reportService(Repos r) {
+        return new ReportServiceImpl(r.movements, r.products, r.outboundOrders, batchService(r), clock());
     }
 
     private static StockWriteLock lock() {
@@ -125,6 +161,6 @@ public final class ServiceFixtures {
     }
 
     private static StockLedger ledger(Repos r) {
-        return new StockLedger(r.inventory, r.movements, storage(r), clock());
+        return new StockLedger(r.inventory, r.movements, storage(r), clock(), mock(StocktakeGuard.class));
     }
 }

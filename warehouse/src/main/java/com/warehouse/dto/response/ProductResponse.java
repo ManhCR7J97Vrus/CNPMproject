@@ -1,6 +1,7 @@
 package com.warehouse.dto.response;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record ProductResponse(
         Long id,
@@ -14,7 +15,8 @@ public record ProductResponse(
         String storageCondition,
         boolean active,
         boolean perishable,
-        String isolationGroup) {
+        String isolationGroup,
+        List<Long> supplierIds) {
     public record CatalogItem(Long id, String skuCode, String name, String unit, String storageCondition) {
     }
 }

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="910" viewBox="0 0 1400 910" role="img" aria-labelledby="title desc">
+<title id="title">Sơ đồ triển khai – CNPMproject</title><desc id="desc">Trên một máy, Docker công bố cổng ứng dụng 8090 trên loopback. Hai container dùng mạng mặc định. MySQL lưu dữ liệu vào volume riêng.</desc>
+<defs>
+<marker id="slate" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#455D72"/></marker>
+<marker id="teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#096B62"/></marker>
+<marker id="amber" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#865215"/></marker>
+</defs><g font-family="Arial, sans-serif"><rect width="1400" height="910" fill="#F5F8FC"/><rect width="1400" height="114" fill="#142F47"/>
+<text x="44" y="36" font-size="17" font-weight="700" fill="#9CD9D0" text-anchor="start" letter-spacing="1.9">CNPMPROJECT   /   KHO TRUNG CHUYỂN</text>
+<text x="42" y="87" font-size="41" font-weight="700" fill="white" text-anchor="start" letter-spacing="0">Sơ đồ triển khai</text>
+<text x="1352" y="48" font-size="19" font-weight="700" fill="#DDEBFA" text-anchor="end" letter-spacing="1.6">02    DEPLOYMENT DIAGRAM</text>
+<text x="1352" y="83" font-size="20" font-weight="400" fill="#B8CCDF" text-anchor="end" letter-spacing="0">Bản Git 79b6300</text>
+<rect x="32" y="147" width="1336" height="676" rx="17" fill="#FFF" stroke="#B3C6D8" stroke-width="2" />
+<text x="59" y="187" font-size="25" font-weight="700" fill="#173451" text-anchor="start" letter-spacing="0">«device»   Máy người dùng chạy Docker</text>
+<text x="1340" y="185" font-size="19" font-weight="400" fill="#455D72" text-anchor="end" letter-spacing="0">Cấu hình mặc định</text>
+<rect x="435" y="212" width="899" height="389" rx="15" fill="#EBF2FB" stroke="#8DAFD5" stroke-width="2" stroke-dasharray="10 6"/>
+<text x="460" y="248" font-size="23" font-weight="700" fill="#2059A2" text-anchor="start" letter-spacing="0">«network»   cnpmproject_default</text>
+<text x="1306" y="246" font-size="19" font-weight="400" fill="#2059A2" text-anchor="end" letter-spacing="0">Mạng bridge của Compose</text>
+<rect x="63" y="294" width="224" height="257" rx="11" fill="#F7FAFF" stroke="#B2C7E4" stroke-width="2" />
+<rect x="85" y="318" width="63" height="46" rx="6" fill="#ECF3FE" stroke="#2059A2" stroke-width="2" />
+<path d="M85 331h63" stroke="#2059A2" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="94" cy="325" r="2" fill="#2059A2"/>
+<circle cx="102" cy="325" r="2" fill="#2059A2"/>
+<circle cx="110" cy="325" r="2" fill="#2059A2"/>
+<path d="M99 342h15m-15 10h33" stroke="#2059A2" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84" y="409" font-size="25" font-weight="700" fill="#173451" text-anchor="start" letter-spacing="0">Trình duyệt</text>
+<text x="84" y="449" font-size="20" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">HTML / CSS / JS</text>
+<text x="84" y="490" font-size="21" font-weight="700" fill="#2059A2" text-anchor="start" letter-spacing="0">localhost:8090</text>
+<text x="84" y="524" font-size="19" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">Chỉ trên máy này</text>
+<path d="M474 301l14 -13h337v260l-14 13M811 301l14 -13" stroke="#2059A2" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="474" y="301" width="337" height="260" rx="1" fill="#fff" stroke="#2059A2" stroke-width="2" />
+<text x="494" y="338" font-size="19" font-weight="700" fill="#2059A2" text-anchor="start" letter-spacing="0">«container»</text>
+<text x="494" y="380" font-size="32" font-weight="700" fill="#173451" text-anchor="start" letter-spacing="0">app</text>
+<text x="494" y="419" font-size="21" font-weight="400" fill="#173451" text-anchor="start" letter-spacing="0">Spring Boot (dev)</text>
+<text x="494" y="453" font-size="20" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">eclipse-temurin:17-jre</text>
+<text x="494" y="487" font-size="20" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">/app/warehouse.jar</text>
+<text x="494" y="531" font-size="22" font-weight="700" fill="#2059A2" text-anchor="start" letter-spacing="0">HTTP 8090</text>
+<path d="M996 301l14 -13h293v260l-14 13M1289 301l14 -13" stroke="#096B62" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="996" y="301" width="293" height="260" rx="1" fill="#fff" stroke="#096B62" stroke-width="2" />
+<text x="1018" y="338" font-size="19" font-weight="700" fill="#096B62" text-anchor="start" letter-spacing="0">«container»</text>
+<text x="1018" y="380" font-size="32" font-weight="700" fill="#173451" text-anchor="start" letter-spacing="0">mysql</text>
+<text x="1018" y="419" font-size="22" font-weight="400" fill="#173451" text-anchor="start" letter-spacing="0">mysql:8.4</text>
+<text x="1018" y="453" font-size="20" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">warehouse_db</text>
+<text x="1018" y="487" font-size="20" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">Port nội bộ 3306</text>
+<text x="1018" y="531" font-size="21" font-weight="700" fill="#096B62" text-anchor="start" letter-spacing="0">Không mở cổng ra host</text>
+<path d="M287 423H469" stroke="#455D72" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#slate)"/>
+<text x="360" y="374" font-size="20" font-weight="700" fill="#173451" text-anchor="middle" letter-spacing="0">HTTP</text>
+<text x="360" y="407" font-size="18" font-weight="400" fill="#173451" text-anchor="middle" letter-spacing="0">127.0.0.1:8090</text>
+<path d="M825 423H991" stroke="#455D72" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#slate)"/>
+<text x="910" y="375" font-size="20" font-weight="700" fill="#173451" text-anchor="middle" letter-spacing="0">JDBC</text>
+<text x="910" y="407" font-size="20" font-weight="400" fill="#173451" text-anchor="middle" letter-spacing="0">mysql:3306</text>
+<text x="910" y="461" font-size="18" font-weight="400" fill="#455D72" text-anchor="middle" letter-spacing="0">Chờ MySQL</text>
+<text x="910" y="486" font-size="18" font-weight="400" fill="#455D72" text-anchor="middle" letter-spacing="0">healthy</text>
+<rect x="63" y="635" width="351" height="154" rx="11" fill="#F4F7FB" stroke="#C9D7E5" stroke-width="2" />
+<text x="83" y="673" font-size="21" font-weight="700" fill="#173451" text-anchor="start" letter-spacing="0">«build»   ./warehouse</text>
+<text x="83" y="711" font-size="20" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">Maven 3.9 và JDK 17</text>
+<text x="83" y="744" font-size="20" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">Đóng gói JAR trong</text>
+<text x="83" y="772" font-size="20" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">giai đoạn build image.</text>
+<path d="M412 664H489V565" stroke="#455D72" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#slate)" stroke-dasharray="8 6"/>
+<rect x="525" y="635" width="393" height="154" rx="11" fill="#FFF9EC" stroke="#DEBF89" stroke-width="2" />
+<text x="544" y="673" font-size="21" font-weight="700" fill="#865215" text-anchor="start" letter-spacing="0">«file»   ./backupdata.sql</text>
+<text x="544" y="708" font-size="19" font-weight="400" fill="#173451" text-anchor="start" letter-spacing="0">Gắn chỉ đọc vào thư mục</text>
+<text x="544" y="739" font-size="20" font-weight="400" fill="#173451" text-anchor="start" letter-spacing="0">/docker-entrypoint-initdb.d/</text>
+<text x="544" y="770" font-size="19" font-weight="400" fill="#173451" text-anchor="start" letter-spacing="0">Chỉ nạp khi dữ liệu trống.</text>
+<path d="M853 635V581H1032V566" stroke="#865215" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#amber)" stroke-dasharray="8 6"/>
+<rect x="962" y="635" width="368" height="154" rx="11" fill="#E4F4EF" stroke="#8BC7BB" stroke-width="2" />
+<text x="982" y="673" font-size="21" font-weight="700" fill="#096B62" text-anchor="start" letter-spacing="0">«volume»   mysql_data</text>
+<text x="982" y="712" font-size="21" font-weight="700" fill="#173451" text-anchor="start" letter-spacing="0">cnpmproject_mysql_data</text>
+<text x="982" y="751" font-size="21" font-weight="400" fill="#173451" text-anchor="start" letter-spacing="0">/var/lib/mysql</text>
+<path d="M1150 563V631" stroke="#096B62" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<path d="M42 846H1358" stroke="#CCDAE6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44" y="882" font-size="19" font-weight="400" fill="#455D72" text-anchor="start" letter-spacing="0">Nét liền chỉ kết nối và nơi lưu dữ liệu. Nét đứt chỉ lúc build hoặc khởi tạo.</text>
+<text x="1355" y="882" font-size="18" font-weight="700" fill="#173451" text-anchor="end" letter-spacing="0">Nguyễn Hồng Anh   /   Nhóm 19</text>
+</g></svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1289" width="1600" height="1289" font-family="Arial, sans-serif" role="img" aria-labelledby="title desc"><title id="title">Vận chuyển và theo dõi đơn hàng</title><desc id="desc">Nhóm 19. Hệ thống quản lý kho trung chuyển. Sơ đồ theo yêu cầu nghiệp vụ. Đường liền nối tác nhân với chức năng tham gia.</desc>
+<rect x="0" y="0" width="1600" height="1289" rx="0" fill="white" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="1600" height="9" rx="0" fill="#006f69" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="403" height="9" rx="0" fill="#122c47" stroke="none" stroke-width="0"/>
+<text x="54" y="55" text-anchor="start" font-size="22" font-weight="700" fill="#006f69" letter-spacing="1.8">NHÓM 19</text>
+<path d="M203 35L203 59" fill="none" stroke="#b5c9d5" stroke-width="2"/>
+<text x="229" y="55" text-anchor="start" font-size="19" font-weight="700" fill="#425c76" letter-spacing="1.6">UML   /   USE CASE DIAGRAM</text>
+<text x="1546" y="56" text-anchor="end" font-size="20" font-weight="700" fill="#2159a6" letter-spacing="1.5">CHI TIẾT     /     05</text>
+<text x="52" y="119" text-anchor="start" font-size="48" font-weight="700" fill="#122c47" letter-spacing="-0.65">Vận chuyển và theo dõi đơn hàng</text>
+<text x="1546" y="118" text-anchor="end" font-size="24" font-weight="400" fill="#425c76" letter-spacing="0">6 ca sử dụng</text>
+<path d="M54 148L1546 148" fill="none" stroke="#c9d7e4" stroke-width="2"/>
+<rect x="397" y="175" width="806" height="971" rx="0" fill="#fbfdff" stroke="#2d4e6b" stroke-width="2.5"/>
+<rect x="397" y="175" width="806" height="44" rx="0" fill="#122c47" stroke="none" stroke-width="0"/>
+<text x="800" y="205" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff" letter-spacing="1.3">HỆ THỐNG QUẢN LÝ KHO TRUNG CHUYỂN</text>
+<g data-association="3 UC-07.3"><title>Nhân viên kho — UC-07.3</title><path d="M178 736 C280 737.9 366.0 749.3 462.0 750.6" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="2 UC-10.2"><title>Quản lý kho — UC-10.2</title><path d="M1422 1041 C1320 1042.5 1234.0 1051.7 1138.0 1052.7" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="7 UC-07.1"><title>Đơn vị vận chuyển — UC-07.1</title><path d="M178 420 C280 404.9 367.5 314.4 463.5 303.9" stroke="#a64d10" stroke-width="2.45" fill="none"/></g>
+<g data-association="7 UC-07.2"><title>Đơn vị vận chuyển — UC-07.2</title><path d="M178 420 C280 423.6 366.0 445.4 462.0 447.9" stroke="#a64d10" stroke-width="2.45" fill="none"/></g>
+<g data-association="5 UC-07.2"><title>Tài xế — UC-07.2</title><path d="M1422 588 C1320 570.8 1232.1 467.6 1136.1 455.7" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="7 UC-07.4"><title>Đơn vị vận chuyển — UC-07.4</title><path d="M178 420 C280 442.4 368.8 576.5 464.8 592.0" stroke="#a64d10" stroke-width="2.45" fill="none"/></g>
+<g data-association="5 UC-07.4"><title>Tài xế — UC-07.4</title><path d="M1422 588 C1320 589.5 1234.0 598.7 1138.0 599.7" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="5 UC-07.3"><title>Tài xế — UC-07.3</title><path d="M1422 588 C1320 608.2 1231.7 729.7 1135.7 743.7" stroke="#177873" stroke-width="2.45" fill="none"/></g>
+<g data-association="4 UC-10.1"><title>Khách hàng — UC-10.1</title><path d="M178 961 C280 953.7 366.4 910.0 462.4 905.0" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g data-association="4 UC-10.2"><title>Khách hàng — UC-10.2</title><path d="M178 961 C280 972.4 366.7 1041.1 462.7 1049.0" stroke="#325e91" stroke-width="2.45" fill="none"/></g>
+<g id="actor-0-7" transform="translate(143,426)"><title>Đơn vị vận chuyển</title><g stroke="#a64d10" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#fff1d9"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#a64d10" letter-spacing="0">Đơn vị vận chuyển</text><text x="0" y="114" text-anchor="middle" font-size="20" font-weight="400" fill="#a64d10" letter-spacing="0">«đề xuất»</text></g>
+<g id="actor-0-5" transform="translate(1457,594)"><title>Tài xế</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Tài xế</text></g>
+<g id="actor-0-3" transform="translate(143,742)"><title>Nhân viên kho</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Nhân viên kho</text></g>
+<g id="actor-0-4" transform="translate(143,967)"><title>Khách hàng</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Khách hàng</text></g>
+<g id="actor-0-2" transform="translate(1457,1047)"><title>Quản lý kho</title><g stroke="#122c47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="0" cy="-39" r="16.5" fill="#e3f1fb"/><path d="M0 -22V21M-34 -6H34M-25 55L0 21L25 55" fill="none"/></g><text x="0" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="#122c47" letter-spacing="0">Quản lý kho</text></g>
+<g id="UC-07.1"><ellipse cx="800" cy="298" rx="338" ry="63" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="287" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">UC-07.1</text>
+<text x="800" y="321" text-anchor="middle" font-size="27" font-weight="700" fill="#122c47" letter-spacing="0">Quản lý tài xế và phương tiện</text>
+</g>
+<g id="UC-07.2"><ellipse cx="800" cy="449" rx="338" ry="63" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="424" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">UC-07.2</text>
+<text x="800" y="454" text-anchor="middle" font-size="27" font-weight="700" fill="#122c47" letter-spacing="0">Tiếp nhận yêu cầu vận chuyển</text>
+<text x="800" y="484" text-anchor="middle" font-size="27" font-weight="700" fill="#122c47" letter-spacing="0">và phân công chuyến</text>
+</g>
+<g id="UC-07.4"><ellipse cx="800" cy="600" rx="338" ry="63" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="589" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">UC-07.4</text>
+<text x="800" y="623" text-anchor="middle" font-size="27" font-weight="700" fill="#122c47" letter-spacing="0">Xử lý nhận trễ và kết quả giao hàng</text>
+</g>
+<g id="UC-07.3"><ellipse cx="800" cy="751" rx="338" ry="63" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="740" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">UC-07.3</text>
+<text x="800" y="774" text-anchor="middle" font-size="27" font-weight="700" fill="#122c47" letter-spacing="0">Xác nhận bàn giao và ghi xuất kho</text>
+</g>
+<g id="UC-10.1"><ellipse cx="800" cy="902" rx="338" ry="63" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="891" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">UC-10.1</text>
+<text x="800" y="925" text-anchor="middle" font-size="27" font-weight="700" fill="#122c47" letter-spacing="0">Tra hành trình và lịch sử gửi hàng</text>
+</g>
+<g id="UC-10.2"><ellipse cx="800" cy="1053" rx="338" ry="63" fill="#e5f6f1" stroke="#006f69" stroke-width="2.6"/>
+<text x="800" y="1042" text-anchor="middle" font-size="19" font-weight="700" fill="#006f69" letter-spacing="1.1">UC-10.2</text>
+<text x="800" y="1076" text-anchor="middle" font-size="27" font-weight="700" fill="#122c47" letter-spacing="0">Gửi và xử lý yêu cầu hỗ trợ</text>
+</g>
+<path d="M54 1199L1546 1199" fill="none" stroke="#c9d7e4" stroke-width="2"/>
+<text x="54" y="1237" text-anchor="start" font-size="22" font-weight="700" fill="#425c76" letter-spacing="0">Theo yêu cầu nghiệp vụ  ·  F07  /  F10</text>
+<text x="1546" y="1237" text-anchor="end" font-size="21" font-weight="400" fill="#425c76" letter-spacing="0">Đơn vị vận chuyển là vai trò đề xuất. Chỉ tài xế được phân công mới xác nhận bàn giao.</text>
+</svg>

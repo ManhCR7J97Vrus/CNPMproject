@@ -5,6 +5,10 @@ import com.warehouse.dto.response.UserResponse;
 import java.util.List;
 
 public interface UserService {
+    UserResponse getProfile();
+
+    UserResponse updateProfile(UserRequest.Profile request);
+
     List<UserResponse> listUsers();
 
     UserResponse getUser(Long id);

@@ -12,6 +12,6 @@ warehouse:
   write-lock:
     local: true
 
-# Local-only fallback. Set JWT_SECRET to a private Base64 value outside dev.
+# Two random hex strings form a 64-character Base64-compatible key per run.
 jwt:
-  secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktand0LXNlY3JldC1rZXktMzItYnl0ZXM=}
+  secret: ${JWT_SECRET:${random.value}${random.value}}

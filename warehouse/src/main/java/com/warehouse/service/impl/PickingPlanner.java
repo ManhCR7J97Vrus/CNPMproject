@@ -57,6 +57,7 @@ class PickingPlanner {
                         || !required.equals(row.getLocation().getStorageCondition()))) {
                     continue;
                 }
+                // Trừ cả phần đã phân bổ cho các dòng trước để tránh tính cùng một lượng hàng hai lần.
                 BigDecimal available = ledger.available(row).subtract(allocated.getOrDefault(row.getId(), ZERO));
                 if (available.signum() <= 0) {
                     continue;
@@ -79,6 +80,7 @@ class PickingPlanner {
                 .thenComparing(row -> row.getBatch().getBatchNo())
                 .thenComparing(row -> row.getLocation().getCode())
                 .thenComparing(Inventory::getId);
+        // Nếu hai lô cùng hạn sử dụng, ưu tiên lô nhập trước.
         Comparator<Inventory> sorted = product.isHasExpiry()
                 ? Comparator.comparing((Inventory row) -> row.getBatch().getExpiryDate(),
                       Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(received)
