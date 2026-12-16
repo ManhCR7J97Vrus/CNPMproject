@@ -50,7 +50,8 @@ public class ReportServiceImpl implements ReportService {
         Map<Long, Totals> totals = new HashMap<>();
         for (InventoryMovement movement : movements.findByCreatedAtLessThanOrderByCreatedAtAscIdAsc(endExclusive)) {
             Product product = movement.getBatch().getProduct();
-            if (sku != null && !sku.equalsIgnoreCase(product.getSkuCode())) {
+            // Báo cáo cộng dồn sổ kho trong bộ nhớ nên lọc chứa chuỗi tại đây, cho kết quả như LIKE '%…%'.
+            if (!containsText(sku, product.getSkuCode())) {
                 continue;
             }
             boolean from = inScope(movement.getFromLocation(), warehouse);
@@ -101,7 +102,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private static boolean inScope(Location location, String warehouse) {
-        return location != null && (warehouse == null || warehouse.equalsIgnoreCase(location.getWarehouseName()));
+        return location != null && containsText(warehouse, location.getWarehouseName());
     }
 
     private static class Totals {

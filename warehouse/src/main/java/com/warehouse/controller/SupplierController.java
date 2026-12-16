@@ -17,8 +17,8 @@ public class SupplierController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('STAFF', 'MANAGER')")
-    public List<SupplierResponse> listSuppliers() {
-        return service.listSuppliers();
+    public List<SupplierResponse> listSuppliers(@RequestParam(required = false) String q) {
+        return service.searchSuppliers(q);
     }
 
     @GetMapping("/options")

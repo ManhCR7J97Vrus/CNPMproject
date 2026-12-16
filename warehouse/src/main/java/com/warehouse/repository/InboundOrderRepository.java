@@ -15,4 +15,8 @@ public interface InboundOrderRepository extends JpaRepository<InboundOrder, Long
     @Query("select o from InboundOrder o where o.id = :id")
     Optional<InboundOrder> findByIdForUpdate(@Param("id") Long id);
     Optional<InboundOrder> findByOrderNoIgnoreCase(String orderNo);
+
+    /** pattern lấy từ WarehouseRules.likePattern: chữ thường, đã escape bằng '!'. */
+    @Query("select o from InboundOrder o where lower(o.orderNo) like :pattern escape '!' order by o.createdAt desc, o.id desc")
+    java.util.List<InboundOrder> searchByOrderNo(@Param("pattern") String pattern);
 }

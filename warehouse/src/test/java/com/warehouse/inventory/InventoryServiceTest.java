@@ -79,15 +79,25 @@ class InventoryServiceTest {
     }
 
     @Test
-    @DisplayName("Lọc theo mã lô không phân biệt chữ hoa thường; tổng cộng tính đúng")
+    @DisplayName("Lọc theo mã lô dùng mẫu LIKE '%…%' chữ thường; tổng cộng tính đúng")
     void filterAndSummarize() {
+        Inventory mi = repos.inventory.findAll().get(0);
+        when(repos.inventory.searchText(null, "%mi2509%", null, null)).thenReturn(List.of(mi));
+
         InventoryResponse.Summary summary = service.summarize(
-                new InventoryRequest.Search(null, null, null, null, "mi2509-a", null, null));
+                new InventoryRequest.Search(null, null, null, null, "MI2509", null, null));
 
         assertThat(summary.items()).extracting(InventoryResponse::batchNo).containsExactly("MI2509-A");
         assertThat(summary.qtyOnHand()).isEqualByComparingTo("500");
         assertThat(summary.qtyReserved()).isEqualByComparingTo("60");
         assertThat(summary.qtyAvailable()).isEqualByComparingTo("440");
+    }
+
+    @Test
+    @DisplayName("Ký tự % và _ người dùng nhập được escape, không trả về mọi dòng")
+    void wildcardsEscaped() {
+        assertThat(service.listInventory(new InventoryRequest.Search(null, null, null, "%_", null, null, null))).isEmpty();
+        org.mockito.Mockito.verify(repos.inventory).searchText("%!%!_%", null, null, null);
     }
 
     @Test

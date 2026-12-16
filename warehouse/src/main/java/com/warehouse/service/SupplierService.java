@@ -7,6 +7,9 @@ import java.util.List;
 public interface SupplierService {
     List<SupplierResponse> listSuppliers();
 
+    /** Tìm mã, tên hoặc số điện thoại chứa q (LIKE '%q%'). q trống thì trả mọi nhà cung cấp. */
+    List<SupplierResponse> searchSuppliers(String q);
+
     SupplierResponse getSupplier(Long id);
 
     SupplierResponse createSupplier(SupplierRequest.Write request);

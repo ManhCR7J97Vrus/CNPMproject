@@ -9,6 +9,9 @@ public interface ProductService {
 
     List<ProductResponse> listProducts();
 
+    /** Tìm SKU, tên hoặc nhóm hàng chứa q (LIKE '%q%'). q trống thì trả mọi SKU. */
+    List<ProductResponse> searchProducts(String q);
+
     ProductResponse getProduct(Long id);
 
     ProductResponse createProduct(ProductRequest.Write request);

@@ -23,8 +23,8 @@ public class ProductController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('STAFF', 'MANAGER')")
-    public List<ProductResponse> listProducts() {
-        return service.listProducts();
+    public List<ProductResponse> listProducts(@RequestParam(required = false) String q) {
+        return service.searchProducts(q);
     }
 
     @GetMapping("/{id}")

@@ -3,14 +3,14 @@ import {actionLink, fields, form, h, href, idParam, input, link, mount, panel, p
 import {editor, optionalText, requiredText} from "../components/editor.js";
 
 mount("Nhà cung cấp", warehouse, async (account, refresh) => {
-    const suppliers = await api("/suppliers");
     const query = param("q") ?? "";
-    const rows = suppliers.filter(row => [row.code, row.name, row.phone].join(" ").toLocaleLowerCase("vi")
-        .includes(query.toLocaleLowerCase("vi")));
-    const search = form(fields(input("Tìm mã hoặc tên nhà cung cấp", "q", {value: query})), "Tìm nhà cung cấp", element =>
+    // Server tìm bằng LIKE '%q%' trên mã, tên và số liên hệ.
+    const rows = await api("/suppliers", {query: {q: query}});
+    const search = form(fields(input("Tìm mã, tên hoặc số liên hệ", "q", {value: query})), "Tìm nhà cung cấp", element =>
         location.assign(href("suppliers.html", {q: textValue(element, "q") ?? ""})));
     const manager = account.role === "MANAGER";
-    const selected = suppliers.find(row => row.id === idParam());
+    const selectedId = idParam();
+    const selected = selectedId ? rows.find(row => row.id === selectedId) ?? await api("/suppliers/" + selectedId) : null;
     const specs = [
         ["name", "Tên", requiredText],
         ["phone", "Số liên hệ", optionalText], ["address", "Địa chỉ", optionalText],
