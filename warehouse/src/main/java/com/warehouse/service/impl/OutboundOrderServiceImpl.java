@@ -7,6 +7,7 @@ import com.warehouse.entity.enums.OutboundStatus;
 import com.warehouse.entity.enums.Role;
 import com.warehouse.entity.enums.Priority;
 import com.warehouse.entity.enums.ShipmentStatus;
+import com.warehouse.event.OutboundApprovedEvent;
 import com.warehouse.exception.AppException;
 import com.warehouse.exception.ErrorCode;
 import com.warehouse.mapper.OutboundOrderMapper;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import static com.warehouse.util.WarehouseRules.*;
@@ -35,6 +37,7 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
     private final PickingPlanner planner;
     private final StockWriteLock lock;
     private final StockLedger ledger;
+    private final ApplicationEventPublisher events;
 
     @Override
     @Transactional(readOnly = true)
@@ -43,12 +46,13 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
         boolean customer = user.getRole() == Role.CUSTOMER;
         require(search.from() == null || search.to() == null || !search.from().isAfter(search.to()),
                 "from", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc");
-        String reference = optional(search.reference());
-        var candidates = customer ? orders.findByCustomerId(user.getId()) : orders.findAll();
+        String pattern = likePattern(search.reference());
+        var candidates = pattern != null ? orders.searchByOrderNo(pattern, customer ? user.getId() : null)
+                : customer ? orders.findByCustomerId(user.getId()) : orders.findAll();
         Comparator<OutboundOrder> sort = customer
                 ? Comparator.comparing(OutboundOrder::getCreatedAt).reversed().thenComparing(OutboundOrder::getOrderNo)
                 : workQueue();
-        return candidates.stream().filter(order -> matches(order, search, reference)).sorted(sort)
+        return candidates.stream().filter(order -> matches(order, search)).sorted(sort)
                 .map(order -> response(order, customer, false)).toList();
     }
 
@@ -60,12 +64,11 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
                 .thenComparing(OutboundOrder::getOrderNo);
     }
 
-    private static boolean matches(OutboundOrder order, OutboundOrderRequest.Search search, String reference) {
+    private static boolean matches(OutboundOrder order, OutboundOrderRequest.Search search) {
         LocalDate date = order.getCreatedAt().toLocalDate();
         return (search.from() == null || !date.isBefore(search.from()))
                 && (search.to() == null || !date.isAfter(search.to()))
-                && (search.status() == null || order.getStatus() == search.status())
-                && (reference == null || reference.equalsIgnoreCase(order.getOrderNo()));
+                && (search.status() == null || order.getStatus() == search.status());
     }
 
     @Override
@@ -127,6 +130,7 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
         applyPlan(order, lines(order));
         order.setApprovedBy(manager);
         order.setStatus(OutboundStatus.APPROVED);
+        events.publishEvent(new OutboundApprovedEvent(order.getId(), order.getOrderNo(), manager.getId()));
         return response(order, false, true);
     }
 
@@ -161,6 +165,7 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
     }
 
     private void applyPlan(OutboundOrder order, List<OutboundItem> demands) {
+        // Tồn kho có thể đã thay đổi từ lúc xem gợi ý, nên cần tính lại khi khóa các dòng tồn.
         PickingPlanner.Plan plan = planner.planForUpdate(demands);
         if (!plan.shortages().isEmpty()) {
             String missing = plan.shortages().stream()
@@ -176,6 +181,7 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
             for (var reservation : byLine.get(demand.getId())) {
                 Inventory row = ledger.rowForUpdate(reservation.row().getId());
                 ledger.reserve(row, reservation.quantity(), order.getOrderNo(), user);
+                // Mỗi dòng chỉ gắn với một lô tại một ô. Giữ ID dòng gốc cho phần phân bổ đầu tiên.
                 OutboundItem line = first ? demand : newItem(order, demand.getProduct(), reservation.quantity());
                 line.setStorageCondition(demand.getStorageCondition());
                 line.setQtyRequested(reservation.quantity());
@@ -265,16 +271,23 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
     }
 
     @Override
-    public OutboundOrderResponse cancelOrder(Long id, OutboundOrderRequest.Cancel request) {
+    public OutboundOrderResponse cancelOrder(Long id, OutboundOrderRequest.Cancel request, Principal principal) {
         lock.acquire();
+        User user = principal == null ? account.require() : account.require(principal);
         OutboundOrder order = findForUpdate(id);
+        boolean customer = user.getRole() == Role.CUSTOMER;
+        if (customer && !order.getCustomer().getId().equals(user.getId())) {
+            // Dùng NOT_FOUND để không lộ đơn của khách khác.
+            throw new AppException(ErrorCode.NOT_FOUND, "Không tìm thấy đơn");
+        }
         if (order.getStatus() == OutboundStatus.CANCELLED) {
-            return response(order, false, true);
+            return response(order, customer, true);
         }
         state(order.getStatus() != OutboundStatus.HANDED_OVER, "Hàng đã bàn giao, không thể hủy đơn");
+        state(!customer || order.getStatus() == OutboundStatus.NEW,
+                "Đơn đã được kho duyệt, khách hàng không tự hủy được. Cần liên hệ quản lý kho");
         List<OutboundItem> lines = lines(order);
         String reason = text(request.reason(), "reason");
-        User user = account.require();
         for (OutboundItem line : lines) {
             if (line.getInventory() != null && line.getQtyReserved().signum() > 0) {
                 ledger.release(ledger.rowForUpdate(line.getInventory().getId()), line.getQtyReserved(), order.getOrderNo(), user);
@@ -282,8 +295,10 @@ public class OutboundOrderServiceImpl implements OutboundOrderService {
             }
         }
         order.setStatus(OutboundStatus.CANCELLED);
-        order.setCancelReason(reason);
-        return response(order, false, true);
+        // cancel_reason là varchar(255); tiền tố giúp biết đơn do khách tự hủy.
+        String stored = customer ? "Khách hủy: " + reason : reason;
+        order.setCancelReason(stored.length() > 255 ? stored.substring(0, 255) : stored);
+        return response(order, customer, true);
     }
 
     private OutboundOrder find(Long id) {

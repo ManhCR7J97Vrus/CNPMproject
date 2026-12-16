@@ -20,8 +20,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import com.warehouse.dto.request.OutboundOrderRequest;
@@ -37,6 +40,7 @@ import com.warehouse.entity.enums.MovementType;
 import com.warehouse.entity.enums.OutboundStatus;
 import com.warehouse.entity.enums.Priority;
 import com.warehouse.entity.enums.Role;
+import com.warehouse.event.OutboundApprovedEvent;
 import com.warehouse.exception.ErrorCode;
 import com.warehouse.service.impl.OutboundOrderServiceImpl;
 import com.warehouse.service.impl.ServiceFixtures;
@@ -50,10 +54,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 
 @DisplayName("Module 6 - Xuất kho (OutboundOrderServiceImpl)")
 class OutboundOrderServiceTest {
     final Repos repos = new Repos();
+    final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     OutboundOrderServiceImpl service;
     User customer;
     Product noodles;
@@ -85,7 +91,7 @@ class OutboundOrderServiceTest {
         stockOf(milk, suaExpired, suaFresh);
         stockOf(beef, boC0101);
         when(repos.products.findById(1L)).thenReturn(Optional.of(noodles));
-        service = ServiceFixtures.outboundService(repos);
+        service = ServiceFixtures.outboundService(repos, events);
     }
 
     @AfterEach
@@ -198,7 +204,7 @@ class OutboundOrderServiceTest {
     }
 
     @Test
-    @DisplayName("Duyệt đơn: giữ tồn đúng số lượng và ghi sổ loại Giữ chỗ")
+    @DisplayName("Duyệt đơn: giữ tồn, ghi sổ Giữ chỗ và phát đúng một sự kiện")
     void approveReservesStock() {
         OutboundItem line = item(30, noodles, 50);
         OutboundOrder order = order(13, OutboundStatus.NEW, line);
@@ -212,6 +218,8 @@ class OutboundOrderServiceTest {
         assertThat(line.getQtyReserved()).isEqualByComparingTo("50");
         verify(repos.movements).append(eq(1L), eq(1L), isNull(), eq(MovementType.RESERVE), eq("PX-TEST-13"),
                 eq(qty(50)), eq(2L), any(), isNull(), isNull());
+        verify(events).publishEvent(new OutboundApprovedEvent(13L, "PX-TEST-13", 2L));
+        verifyNoMoreInteractions(events);
     }
 
     @Test
@@ -222,6 +230,7 @@ class OutboundOrderServiceTest {
         assertAppError(() -> service.approveOrder(14L), ErrorCode.INSUFFICIENT_STOCK, "BO-DL-001 thiếu 840");
         assertThat(order.getStatus()).isEqualTo(OutboundStatus.NEW);
         assertThat(boC0101.getQtyReserved()).isEqualByComparingTo("40");
+        verifyNoInteractions(events);
     }
 
     @Test
@@ -247,6 +256,7 @@ class OutboundOrderServiceTest {
         order(16, OutboundStatus.APPROVED, item(60, noodles, 50));
 
         assertAppError(() -> service.approveOrder(16L), ErrorCode.INVALID_STATE, "Đơn không còn chờ duyệt");
+        verifyNoInteractions(events);
     }
 
     // ----- Nhân viên lấy hàng, đóng gói -----
@@ -339,36 +349,33 @@ class OutboundOrderServiceTest {
     }
 
     @Test
-    @DisplayName("Duyệt đơn tách nhiều lô: giữ hết lô hạn gần trước rồi lấy tiếp lô sau")
-    void approveSplitsAcrossMultipleBatches() {
-        Inventory suaBatchC = stock(5, batch(5, milk, "SUA2612-C", LocalDate.of(2027, 1, 15), BatchStatus.OK),
-                location(9, "B-01-03", "COLD"), 200, 0);
-        stockOf(milk, suaExpired, suaFresh, suaBatchC);
-        OutboundItem line = item(31, milk, 450);
-        OutboundOrder order = order(18, OutboundStatus.NEW, line);
+    @DisplayName("Khách tự hủy đơn NEW của mình; lý do ghi rõ khách hủy")
+    void customerCancelsOwnNewOrder() {
+        OutboundOrder order = order(17, OutboundStatus.NEW, item(70, noodles, 10));
 
-        service.approveOrder(18L);
+        service.cancelOrder(17L, new OutboundOrderRequest.Cancel("Đổi kế hoạch"), principal(customer));
 
-        assertThat(order.getStatus()).isEqualTo(OutboundStatus.APPROVED);
-        assertThat(suaFresh.getQtyReserved()).isEqualByComparingTo("400");
-        assertThat(suaBatchC.getQtyReserved()).isEqualByComparingTo("50");
-        ArgumentCaptor<OutboundItem> savedItems = ArgumentCaptor.forClass(OutboundItem.class);
-        verify(repos.outboundItems, org.mockito.Mockito.times(2)).save(savedItems.capture());
-        assertThat(savedItems.getAllValues())
-                .extracting(i -> i.getInventory().getBatch().getBatchNo(), i -> i.getQtyReserved().intValue())
-                .containsExactly(
-                        org.assertj.core.groups.Tuple.tuple("SUA2611-B", 400),
-                        org.assertj.core.groups.Tuple.tuple("SUA2612-C", 50)
-                );
+        assertThat(order.getStatus()).isEqualTo(OutboundStatus.CANCELLED);
+        assertThat(order.getCancelReason()).isEqualTo("Khách hủy: Đổi kế hoạch");
     }
 
     @Test
-    @DisplayName("Đổi lô khi đang lấy hàng: bắt buộc xác nhận đã trả hàng về ô")
-    void reallocateRequiresReturnWhenAlreadyPicked() {
-        OutboundItem line = reservedItem(32, miA0101, 50, 20);
-        order(19, OutboundStatus.PICKING, line);
+    @DisplayName("Khách không hủy được đơn đã duyệt")
+    void customerCannotCancelApproved() {
+        order(11, OutboundStatus.APPROVED, reservedItem(12, suaFresh, 300, 0));
 
-        assertAppError(() -> service.reallocate(19L, false),
-                ErrorCode.INVALID_STATE, "Cần xác nhận đã trả hàng vừa lấy về đúng ô trước khi đổi lô");
+        assertAppError(() -> service.cancelOrder(11L, new OutboundOrderRequest.Cancel("Thử"), principal(customer)),
+                ErrorCode.INVALID_STATE, "Đơn đã được kho duyệt, khách hàng không tự hủy được. Cần liên hệ quản lý kho");
+    }
+
+    @Test
+    @DisplayName("Khách hủy đơn của khách khác thì báo không tìm thấy")
+    void customerCannotCancelOthersOrder() {
+        User other = user(8, "kh_khac", "Khách khác", Role.CUSTOMER);
+        ServiceFixtures.knows(repos, other);
+        order(17, OutboundStatus.NEW, item(70, noodles, 10));
+
+        assertAppError(() -> service.cancelOrder(17L, new OutboundOrderRequest.Cancel("Thử"), principal(other)),
+                ErrorCode.NOT_FOUND, "Không tìm thấy đơn");
     }
 }

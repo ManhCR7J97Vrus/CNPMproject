@@ -72,8 +72,8 @@ public class OutboundOrderController {
     }
 
     @PostMapping("/{id}/cancel")
-    @PreAuthorize("hasRole('MANAGER')")
-    public OutboundOrderResponse cancelOrder(@PathVariable("id") Long id, @Valid @RequestBody OutboundOrderRequest.Cancel request) {
-        return service.cancelOrder(id, request);
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
+    public OutboundOrderResponse cancelOrder(@PathVariable("id") Long id, @Valid @RequestBody OutboundOrderRequest.Cancel request, Principal actor) {
+        return service.cancelOrder(id, request, actor);
     }
 }
