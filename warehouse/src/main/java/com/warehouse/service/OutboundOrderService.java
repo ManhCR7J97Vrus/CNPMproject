@@ -15,5 +15,10 @@ public interface OutboundOrderService {
     OutboundOrderResponse pickOrder(Long id, OutboundOrderRequest.Pick request);
     OutboundOrderResponse packOrder(Long id);
     OutboundOrderResponse handoverOrder(Long id, OutboundOrderRequest.Handover request);
-    OutboundOrderResponse cancelOrder(Long id, OutboundOrderRequest.Cancel request);
+    OutboundOrderResponse cancelOrder(Long id, OutboundOrderRequest.Cancel request, Principal actor);
+
+    /** Hủy theo tài khoản trong SecurityContext hiện tại. */
+    default OutboundOrderResponse cancelOrder(Long id, OutboundOrderRequest.Cancel request) {
+        return cancelOrder(id, request, null);
+    }
 }

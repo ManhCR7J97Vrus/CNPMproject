@@ -347,4 +347,35 @@ class OutboundOrderServiceTest {
 
         assertFieldError(() -> service.cancelOrder(17L, new OutboundOrderRequest.Cancel("   ")), "reason");
     }
+
+    @Test
+    @DisplayName("Khách tự hủy đơn NEW của mình; lý do ghi rõ khách hủy")
+    void customerCancelsOwnNewOrder() {
+        OutboundOrder order = order(17, OutboundStatus.NEW, item(70, noodles, 10));
+
+        service.cancelOrder(17L, new OutboundOrderRequest.Cancel("Đổi kế hoạch"), principal(customer));
+
+        assertThat(order.getStatus()).isEqualTo(OutboundStatus.CANCELLED);
+        assertThat(order.getCancelReason()).isEqualTo("Khách hủy: Đổi kế hoạch");
+    }
+
+    @Test
+    @DisplayName("Khách không hủy được đơn đã duyệt")
+    void customerCannotCancelApproved() {
+        order(11, OutboundStatus.APPROVED, reservedItem(12, suaFresh, 300, 0));
+
+        assertAppError(() -> service.cancelOrder(11L, new OutboundOrderRequest.Cancel("Thử"), principal(customer)),
+                ErrorCode.INVALID_STATE, "Đơn đã được kho duyệt, khách hàng không tự hủy được. Cần liên hệ quản lý kho");
+    }
+
+    @Test
+    @DisplayName("Khách hủy đơn của khách khác thì báo không tìm thấy")
+    void customerCannotCancelOthersOrder() {
+        User other = user(8, "kh_khac", "Khách khác", Role.CUSTOMER);
+        ServiceFixtures.knows(repos, other);
+        order(17, OutboundStatus.NEW, item(70, noodles, 10));
+
+        assertAppError(() -> service.cancelOrder(17L, new OutboundOrderRequest.Cancel("Thử"), principal(other)),
+                ErrorCode.NOT_FOUND, "Không tìm thấy đơn");
+    }
 }
