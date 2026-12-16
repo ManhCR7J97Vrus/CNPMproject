@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe kho trung chuyển</title>
+<style>
+  :root { color-scheme: light; font-family: "Segoe UI", sans-serif; }
+  body { margin: 0; display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; background: #f4f1ea; color: #1c1915; }
+  nav { background: #1c1915; color: #f4f1ea; padding: 16px; }
+  nav h1 { font-size: 15px; margin: 0 0 12px; }
+  nav button { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+  nav button[aria-current="true"] { background: #f4f1ea; color: #1c1915; }
+  main { padding: 24px; }
+  .screen { display: none; max-width: 880px; }
+  .screen.active { display: block; }
+  .meta { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tag { font-size: 12px; border: 1px solid #1c1915; border-radius: 99px; padding: 2px 8px; }
+  .tag.design { background: #f6d98a; }
+  h2 { margin: 0; font-size: 22px; }
+  .frame { background: #fff; border: 2px solid #1c1915; border-radius: 12px; padding: 16px; }
+  .row { display: flex; gap: 12px; }
+  .box, .field, .btn, .err, .deny { border: 1.5px solid #1c1915; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+  .field { background: #fafafa; }
+  .field.req::after { content: " *"; color: #9a3412; }
+  .btn { display: inline-block; background: #1c1915; color: #fff; margin-right: 8px; }
+  .deny { display: inline-block; text-decoration: line-through; color: #78716c; background: #eee; }
+  .err { border-style: dashed; background: #fff7ed; }
+  .note { font-size: 13px; color: #444; }
+  [contenteditable="true"] { outline: none; }
+  [contenteditable="true"]:focus { background: #fffbeb; }
+</style>
+</head>
+<body>
+<nav>
+  <h1 contenteditable="true">Wireframe — Kho trung chuyển</h1>
+  <button type="button" data-screen="login" aria-current="true">Đăng nhập</button>
+  <button type="button" data-screen="users">Tài khoản</button>
+  <button type="button" data-screen="catalog">Danh mục</button>
+  <button type="button" data-screen="locations">Vị trí</button>
+  <button type="button" data-screen="inbound">Nhập kho</button>
+  <button type="button" data-screen="outbound">Xuất kho</button>
+  <button type="button" data-screen="ship">Giao nhận</button>
+  <button type="button" data-screen="stocktake">Kiểm kê</button>
+  <button type="button" data-screen="reports">Báo cáo</button>
+</nav>
+<main>
+  <section class="screen active" id="login">
+    <div class="meta"><h2 contenteditable="true">Đăng nhập</h2><span class="tag">Đã có giao diện</span></div>
+    <div class="frame">
+      <div class="field req" contenteditable="true">Tên đăng nhập</div>
+      <div class="field req" contenteditable="true">Mật khẩu</div>
+      <div class="btn" contenteditable="true">Đăng nhập</div>
+      <div class="err" contenteditable="true">Lỗi: Tên đăng nhập hoặc mật khẩu không hợp lệ. Dùng chung cho sai mật khẩu, không tồn tại và tài khoản đã khóa.</div>
+      <p class="note">Sau khi vào: nút Đăng xuất trên đầu trang. Không có nút đăng ký.</p>
+    </div>
+  </section>
+  <section class="screen" id="users">
+    <div class="meta"><h2 contenteditable="true">Tài khoản</h2><span class="tag">Đã có giao diện · chỉ ADMIN</span></div>
+    <div class="frame">
+      <div class="field req" contenteditable="true">Tên đăng nhập</div>
+      <div class="field req" contenteditable="true">Họ và tên</div>
+      <div class="field req" contenteditable="true">Mật khẩu (khi tạo)</div>
+      <div class="field req" contenteditable="true">Vai trò: ADMIN, MANAGER, STAFF, CUSTOMER, DRIVER</div>
+      <div class="btn" contenteditable="true">Lưu</div>
+      <div class="btn" contenteditable="true">Vô hiệu hóa</div>
+      <div class="deny" contenteditable="true">STAFF / CUSTOMER / DRIVER: không có menu Tài khoản</div>
+      <div class="err" contenteditable="true">Lỗi: tên đăng nhập trùng. Admin không tự khóa hoặc tự hạ quyền của mình.</div>
+    </div>
+  </section>
+  <section class="screen" id="catalog">
+    <div class="meta"><h2 contenteditable="true">Danh mục SKU</h2><span class="tag">Đã có giao diện</span></div>
+    <div class="frame">
+      <div class="row">
+        <div class="box" contenteditable="true" style="flex:1">Bảng: mã, tên, danh mục, đơn vị, bảo quản, nhà cung cấp, tồn tối thiểu</div>
+        <div class="box" contenteditable="true" style="flex:1">Form, chỉ MANAGER</div>
+      </div>
+      <div class="field req" contenteditable="true">Mã SKU</div>
+      <div class="field req" contenteditable="true">Tên hàng</div>
+      <div class="field req" contenteditable="true">Đơn vị</div>
+      <div class="field req" contenteditable="true">Điều kiện bảo quản: AMBIENT, COLD, FROZEN, HAZARDOUS</div>
+      <div class="field req" contenteditable="true">Tồn tối thiểu (số nguyên ≥ 0)</div>
+      <div class="btn" contenteditable="true">Lưu SKU</div>
+      <div class="deny" contenteditable="true">STAFF: xem bảng, không có Thêm/Sửa</div>
+      <div class="err" contenteditable="true">Lỗi: Mã SKU đã được sử dụng.</div>
+    </div>
+  </section>
+  <section class="screen" id="locations">
+    <div class="meta"><h2 contenteditable="true">Vị trí kho</h2><span class="tag">Đã có giao diện</span></div>
+    <div class="frame">
+      <div class="field req" contenteditable="true">Mã ô</div>
+      <div class="field req" contenteditable="true">Kho</div>
+      <div class="field req" contenteditable="true">Khu</div>
+      <div class="field req" contenteditable="true">Điều kiện bảo quản</div>
+      <div class="field" contenteditable="true">Ô khóa (không bắt buộc)</div>
+      <div class="btn" contenteditable="true">Lưu vị trí</div>
+      <div class="deny" contenteditable="true">Ô cách ly: không lưu. Database không có cột này</div>
+      <div class="err" contenteditable="true">Lỗi: không nhận hàng hoặc chuyển tới ô đang khóa, ví dụ A-02-02.</div>
+    </div>
+  </section>
+  <section class="screen" id="inbound">
+    <div class="meta"><h2 contenteditable="true">Nhập kho</h2><span class="tag">Đã có giao diện</span></div>
+    <div class="frame">
+      <div class="field req" contenteditable="true">Nhà cung cấp</div>
+      <div class="field req" contenteditable="true">SKU và số lượng đặt (&gt; 0)</div>
+      <div class="btn" contenteditable="true">Tạo phiếu — STAFF hoặc MANAGER</div>
+      <div class="field req" contenteditable="true">Số nhận, tình trạng, lô, hạn (nếu hàng có hạn), vị trí</div>
+      <div class="btn" contenteditable="true">Nhận hàng</div>
+      <div class="btn" contenteditable="true">Xác nhận nhập — chỉ MANAGER</div>
+      <div class="deny" contenteditable="true">STAFF không thấy nút xác nhận</div>
+      <div class="err" contenteditable="true">Lỗi: số lượng âm hoặc 0. Xác nhận lần hai không cộng tồn thêm.</div>
+    </div>
+  </section>
+  <section class="screen" id="outbound">
+    <div class="meta"><h2 contenteditable="true">Xuất kho</h2><span class="tag">Đã có giao diện</span></div>
+    <div class="frame">
+      <div class="field req" contenteditable="true">Địa chỉ giao</div>
+      <div class="field req" contenteditable="true">Ưu tiên STANDARD hoặc EXPRESS</div>
+      <div class="field req" contenteditable="true">SKU và số lượng (&gt; 0)</div>
+      <div class="btn" contenteditable="true">Tạo đơn — chỉ CUSTOMER</div>
+      <div class="btn" contenteditable="true">Duyệt / Hủy — chỉ MANAGER</div>
+      <div class="btn" contenteditable="true">Lấy hàng, đóng gói — STAFF hoặc MANAGER</div>
+      <div class="deny" contenteditable="true">Khách không thấy đơn của khách khác</div>
+      <div class="err" contenteditable="true">Lỗi API khi khách gọi duyệt: 403. Đơn của người khác: 404.</div>
+    </div>
+  </section>
+  <section class="screen" id="ship">
+    <div class="meta"><h2 contenteditable="true">Giao nhận</h2><span class="tag">Đã có giao diện</span></div>
+    <div class="frame">
+      <div class="field req" contenteditable="true">Đơn đã đóng gói</div>
+      <div class="field req" contenteditable="true">Tài xế đang hoạt động</div>
+      <div class="field req" contenteditable="true">Đơn vị vận chuyển</div>
+      <div class="btn" contenteditable="true">Phân công — chỉ MANAGER</div>
+      <div class="field req" contenteditable="true">Tên người nhận khi bàn giao</div>
+      <div class="btn" contenteditable="true">Bàn giao — STAFF hoặc MANAGER</div>
+      <div class="deny" contenteditable="true">DRIVER: menu Vận chuyển chỉ gọi /shipments/mine</div>
+      <div class="err" contenteditable="true">Tài xế mở chuyến của người khác: 404. Tài xế gọi tạo chuyến: 403.</div>
+    </div>
+  </section>
+  <section class="screen" id="stocktake">
+    <div class="meta"><h2 contenteditable="true">Kiểm kê</h2><span class="tag design">Đang thiết kế</span></div>
+    <div class="frame">
+      <p class="note">Chưa có bảng, API hay trang. Không vẽ nút như thể đã bấm được. Khi Thành và Mạnh bàn giao, bổ sung các ô dưới.</p>
+      <div class="field req" contenteditable="true">Ô cần kiểm (dự kiến)</div>
+      <div class="field req" contenteditable="true">Số đếm theo SKU / lô / ô (dự kiến)</div>
+      <div class="field req" contenteditable="true">Lý do khi có chênh lệch (dự kiến)</div>
+      <div class="btn" contenteditable="true">Gửi số đếm — dự kiến STAFF</div>
+      <div class="btn" contenteditable="true">Duyệt điều chỉnh — dự kiến MANAGER</div>
+      <div class="err" contenteditable="true">Dự kiến từ chối nếu số sau điều chỉnh thấp hơn lượng đang giữ, hoặc duyệt lặp ghi sổ lần hai.</div>
+    </div>
+  </section>
+  <section class="screen" id="reports">
+    <div class="meta"><h2 contenteditable="true">Báo cáo và cảnh báo</h2><span class="tag">Đã có giao diện · chỉ MANAGER</span></div>
+    <div class="frame">
+      <div class="field req" contenteditable="true">Từ ngày</div>
+      <div class="field req" contenteditable="true">Đến ngày</div>
+      <div class="btn" contenteditable="true">Xem nhập – xuất – tồn</div>
+      <div class="btn" contenteditable="true">Tải CSV</div>
+      <div class="deny" contenteditable="true">STAFF không có menu Báo cáo. API /reports → 403</div>
+      <div class="err" contenteditable="true">Khoảng ngày không hợp lệ thì không xuất file.</div>
+    </div>
+  </section>
+</main>
+<script>
+  const buttons = document.querySelectorAll("nav button");
+  buttons.forEach(button => button.addEventListener("click", () => {
+    buttons.forEach(item => item.setAttribute("aria-current", String(item === button)));
+    document.querySelectorAll(".screen").forEach(screen => {
+      screen.classList.toggle("active", screen.id === button.dataset.screen);
+    });
+  }));
+</script>
+</body>
+</html>

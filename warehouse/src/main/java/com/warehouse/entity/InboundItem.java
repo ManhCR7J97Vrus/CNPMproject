@@ -15,7 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class InboundItem {
+public class InboundItem { // bang san pham nhap
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "inbound_item_id")

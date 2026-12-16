@@ -46,6 +46,7 @@ class StorageRules {
     }
 
     boolean compatible(Product incoming, String profile, Batch existing) {
+        // accepts() kiểm tra điều kiện của ô. Hiện chưa có quy tắc loại trừ giữa các lô cùng khu.
         return true;
     }
 }

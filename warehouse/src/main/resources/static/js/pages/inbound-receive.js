@@ -8,6 +8,7 @@ import {
     href,
     idParam,
     input,
+    localDate,
     mount,
     numberValue,
     select,
@@ -54,6 +55,9 @@ mount("Đối chiếu hàng thực nhận", warehouse, async () => {
             expiryDate: textValue(element, "expiry-" + line.id),
             discrepancyReason: textValue(element, "reason-" + line.id),
         }));
+        const expired = items.find(line => line.qtyReceived > 0 && line.itemCondition === "GOOD"
+            && line.expiryDate && line.expiryDate < localDate());
+        if (expired) throw new Error("Hàng đã hết hạn không được ghi nhận Đạt. Kiểm tra hạn dùng và phân loại lại tình trạng hàng.");
         await post("/inbound-orders/" + id + "/receive", {items});
         location.assign(href("inbound-detail.html", {id}));
     })));

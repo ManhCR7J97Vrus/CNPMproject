@@ -1,0 +1,48 @@
+name: cnpmproject
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${WAREHOUSE_DB_NAME:-warehouse_db}
+      MYSQL_USER: ${WAREHOUSE_DB_USER:-warehouse}
+      MYSQL_PASSWORD: ${WAREHOUSE_DB_PASSWORD:-warehouse-local}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backupdata.sql:/docker-entrypoint-initdb.d/01-backupdata.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP -h 127.0.0.1
+          -u "$${MYSQL_USER}" -D "$${MYSQL_DATABASE}"
+          -e 'SELECT s.driver_user_id FROM shipments s, supplier_products, users LIMIT 0'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    build: ./warehouse
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8090"
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: ${WAREHOUSE_DB_NAME:-warehouse_db}
+      DB_USER: ${WAREHOUSE_DB_USER:-warehouse}
+      DB_PASSWORD: ${WAREHOUSE_DB_PASSWORD:-warehouse-local}
+      JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
+      WAREHOUSE_ADMIN_USERNAME: demo_admin
+      WAREHOUSE_ADMIN_PASSWORD: ${WAREHOUSE_ADMIN_PASSWORD:-KhoDemo2026}
+      WAREHOUSE_DEMO: ${WAREHOUSE_DEMO:-true}
+    ports:
+      - "${APP_BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-8090}:8090"
+
+volumes:
+  mysql_data: {}

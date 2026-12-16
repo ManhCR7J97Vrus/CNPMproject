@@ -19,4 +19,9 @@ public final class UserRequest {
                          @Size(max = 20) String phone,
                          @Size(max = 255) String addr,
                          @NotNull Role role, boolean active) {}
+
+    public record Profile(@NotBlank @Size(max = 100) String fullName,
+                          @Email @Size(max = 100) String email,
+                          @Size(max = 20) String phone,
+                          @Size(max = 255) String addr) {}
 }
