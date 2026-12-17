@@ -68,4 +68,31 @@ class WarehouseRulesTest {
         assertThat(first).matches("PN-[0-9a-f]{24}");
         assertThat(WarehouseRules.documentNo("PN")).isNotEqualTo(first);
     }
+
+    @Test
+    @DisplayName("likePattern: chuỗi rỗng trả null; chuẩn hóa chữ thường và escape !, %, _")
+    void likePattern() {
+        assertThat(WarehouseRules.LIKE_ESCAPE).isEqualTo('!');
+        assertThat(WarehouseRules.likePattern(null)).isNull();
+        assertThat(WarehouseRules.likePattern("")).isNull();
+        assertThat(WarehouseRules.likePattern("   \t ")).isNull();
+        assertThat(WarehouseRules.likePattern("  MI-HH  ")).isEqualTo("%mi-hh%");
+        assertThat(WarehouseRules.likePattern("100%_!a")).isEqualTo("%100!%!_!!a%");
+        assertThat(WarehouseRules.likePattern("  Sua-VM_01% !  ")).isEqualTo("%sua-vm!_01!% !!%");
+        assertThat(WarehouseRules.likePattern("Kho Trung Tâm")).isEqualTo("%kho trung tâm%");
+    }
+
+    @Test
+    @DisplayName("containsText: lọc chứa chuỗi không phân biệt hoa thường, bỏ qua khi filter trống")
+    void containsText() {
+        assertThat(WarehouseRules.containsText(null, null)).isTrue();
+        assertThat(WarehouseRules.containsText("   ", "MI-HH-001")).isTrue();
+        assertThat(WarehouseRules.containsText("   ", null)).isTrue();
+        assertThat(WarehouseRules.containsText("mi-hh", null)).isFalse();
+        assertThat(WarehouseRules.containsText("  sua-vm  ", "SUA-VM-001")).isTrue();
+        assertThat(WarehouseRules.containsText("kho trung tâm", "KHO TRUNG TÂM")).isTrue();
+        assertThat(WarehouseRules.containsText("%", "MI-HH-001")).isFalse();
+        assertThat(WarehouseRules.containsText("_", "MI-HH-001")).isFalse();
+        assertThat(WarehouseRules.containsText("%", "Giảm 50%")).isTrue();
+    }
 }
